@@ -72,3 +72,52 @@ async def chat_stream(
                         yield content
                 except (json.JSONDecodeError, KeyError, IndexError):
                     continue
+
+
+def build_vision_message(
+    prompt: str,
+    *,
+    image_url: str | None = None,
+    image_base64: str | None = None,
+    mime_type: str = "image/jpeg",
+) -> dict:
+    """
+    Build a multimodal user message for GLM Vision (OpenAI compatible schema).
+
+    content: [
+      {"type": "text", "text": "..."},
+      {"type": "image_url", "image_url": {"url": "..."}}
+    ]
+    """
+    if not image_url and not image_base64:
+        raise ValueError("image_url or image_base64 is required")
+
+    parts: list[dict] = [{"type": "text", "text": prompt}]
+    if image_url:
+        parts.append({"type": "image_url", "image_url": {"url": image_url}})
+    else:
+        data_uri = f"data:{mime_type};base64,{image_base64}"
+        parts.append({"type": "image_url", "image_url": {"url": data_uri}})
+
+    return {"role": "user", "content": parts}
+
+
+async def chat_with_image(
+    prompt: str,
+    *,
+    api_key: str,
+    image_url: str | None = None,
+    image_base64: str | None = None,
+    model: str = DEFAULT_MODEL,
+    base_url: str = DEFAULT_BASE_URL,
+) -> str:
+    """
+    Convenience wrapper for GLM Vision: text + image → answer text.
+    """
+    message = build_vision_message(
+        prompt,
+        image_url=image_url,
+        image_base64=image_base64,
+    )
+    return await chat([message], api_key=api_key, model=model, base_url=base_url)
+

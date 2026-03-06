@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from app.services.glm import chat, chat_stream
+from app.services.glm import chat, chat_stream, chat_with_image
 
 
 @pytest.mark.asyncio
@@ -94,3 +94,40 @@ async def test_chat_stream_yields_chunks():
         full = "".join(chunks)
         assert full == "你好。"
         assert "好" in full
+
+
+@pytest.mark.asyncio
+async def test_chat_with_image_builds_multimodal_payload():
+    """chat_with_image should build text+image_url content and succeed."""
+    fake_content = "这是图片题目的解析。"
+    fake_body = {
+        "choices": [
+            {"message": {"role": "assistant", "content": fake_content}}
+        ]
+    }
+    image_url = "https://example.com/image.jpg"
+
+    with patch("httpx.AsyncClient") as mock_client_cls:
+        mock_post = AsyncMock()
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = fake_body
+        mock_post.return_value = mock_resp
+        mock_client_cls.return_value.__aenter__.return_value.post = mock_post
+
+        result = await chat_with_image(
+            "请解这道题",
+            api_key="fake-key",
+            image_url=image_url,
+        )
+        assert result == fake_content
+
+        mock_post.assert_called_once()
+        payload = mock_post.call_args.kwargs["json"]
+        msgs = payload["messages"]
+        assert len(msgs) == 1
+        content = msgs[0]["content"]
+        # content[0] is text, content[1] is image_url
+        assert content[0]["type"] == "text"
+        assert content[1]["type"] == "image_url"
+        assert content[1]["image_url"]["url"] == image_url
