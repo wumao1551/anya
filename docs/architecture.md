@@ -84,7 +84,7 @@ studyPlatV2/
 
 - 认证：`POST /api/auth/register`（注册）, `POST /api/auth/login`（登录）, `GET /api/auth/me`（当前用户，需 Bearer token）
 - 模型设置：`GET /api/settings/llm`, `PUT /api/settings/llm/default`, `PUT /api/settings/llm/credentials`, `DELETE /api/settings/llm/credentials/{provider}`
-- 聊天：`POST /api/chat`, `GET /api/chat/history`
+- 聊天：`POST /api/chat`（流式 SSE，对话并写入 history）, `GET /api/chat/sessions`（当前用户会话列表）, `GET /api/chat/sessions/{id}/messages`（会话消息列表）
 - 搜题：`POST /api/search/photo`
 - 批改：`POST /api/homework/grade`
 - 计划：`/api/plans`, `/api/plans/{id}/items`, `POST /api/plans/generate`

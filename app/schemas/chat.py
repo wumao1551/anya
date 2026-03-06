@@ -1,5 +1,6 @@
 """Pydantic schemas for chat APIs."""
 
+from datetime import datetime
 from pydantic import BaseModel, Field
 
 
@@ -8,7 +9,15 @@ class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1)
 
 
-class ChatResponse(BaseModel):
-    session_id: int
+class ChatSessionSummary(BaseModel):
+    id: int
+    title: str | None = None
+    created_at: datetime
+
+
+class ChatMessageItem(BaseModel):
+    id: int
+    role: str
     content: str
+    created_at: datetime
 

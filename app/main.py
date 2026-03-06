@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.database import init_db
 from app.routers import auth
+from app.routers import chat as chat_router
 from app.routers import settings as settings_router
 
 @asynccontextmanager
@@ -18,6 +19,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="高等数学学习平台", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(settings_router.router)
+app.include_router(chat_router.router)
 
 # Mount static files
 static_dir = Path(__file__).resolve().parent.parent / "static"
