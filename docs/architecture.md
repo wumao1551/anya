@@ -47,7 +47,7 @@ studyPlatV2/
 |------|------|----------|
 | 认证 (auth) | 注册、登录、当前用户、JWT 鉴权 | 已完成（`app/routers/auth.py`, `app/dependencies.py`, `app/utils/security.py`） |
 | 模型设置 (settings) | 用户默认 provider；用户 API Key 管理（加密落库） | 已完成（`app/routers/settings.py`, `app/schemas/settings.py`, `app/utils/crypto.py`, `app/models/user_api_credential.py`） |
-| 聊天 (chat) | 与 AI 对话、流式输出、历史记录 | 未开始 |
+| 聊天 (chat) | 与 AI 对话、流式输出、历史记录 | 已完成（数据层：`app/models/chat.py`；schema：`app/schemas/chat.py`） |
 | 拍照搜题 (search) | 上传题目图、调用 GLM 看图解题 | 未开始 |
 | 批改作业 (homework) | 上传作业、AI 批改、结果展示与「加入错题集」 | 未开始 |
 | 学习计划 (plans) | 计划 CRUD、计划项、AI 生成计划 | 未开始 |
@@ -66,7 +66,8 @@ studyPlatV2/
 
 - **users** — 用户账号（id, username 唯一, hashed_password, is_admin, default_provider, created_at）
 - **user_api_credentials** — 用户 API 凭据（user_id + provider 唯一；api_key_encrypted；created_at, updated_at）
-- **chat_sessions / chat_messages** — 聊天会话与消息
+- **chat_sessions** — 聊天会话（user_id, title, created_at）
+- **chat_messages** — 聊天消息（session_id, role, content, created_at）
 - **search_records** — 拍照搜题记录
 - **homework_records** — 批改作业记录
 - **wrong_questions** — 错题集

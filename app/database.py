@@ -7,6 +7,7 @@ from app.models.base import Base
 # Import models so Base.metadata includes all tables for create_all
 import app.models.user  # noqa: F401
 import app.models.user_api_credential  # noqa: F401
+import app.models.chat  # noqa: F401
 
 engine = create_async_engine(
     settings.database_url,
