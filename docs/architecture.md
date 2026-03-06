@@ -56,7 +56,7 @@ studyPlatV2/
 | 学习资料 (materials) | 搜索/浏览、用户上传、收藏 | 未开始 |
 | 管理后台 (admin) | 管理员录入/维护公共学习资料 | 未开始 |
 | 公共 (config, database) | 配置、数据库 | 已完成（`app/config.py`, `app/database.py`） |
-| LLM Providers (services) | Provider 适配、统一调用入口（含流式/多模态） | 进行中（Task 7 将接入 `app/services/llm.py` 统一入口，并把 `app/services/glm.py` 重构为可注入 api_key/model/base_url） |
+| LLM Providers (services) | Provider 适配、统一调用入口（含流式/多模态） | 已完成（v2：按用户加密凭据调用；`app/services/llm.py` 统一入口；`app/services/glm.py` 支持注入 api_key/model/base_url + 流式） |
 
 *每完成一个模块，将「实现状态」改为「已完成」并补充关键文件路径与简要说明。*
 
