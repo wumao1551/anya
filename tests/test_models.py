@@ -37,6 +37,7 @@ async def test_user_create_and_query(async_engine, async_session_maker):
     async with async_session_maker() as session:
         user = User(
             username="testuser",
+            email="testuser@example.com",
             hashed_password="hashed",
             is_admin=False,
         )
@@ -48,6 +49,7 @@ async def test_user_create_and_query(async_engine, async_session_maker):
         result = await session.execute(select(User).where(User.username == "testuser"))
         found = result.scalar_one()
         assert found.username == "testuser"
+        assert found.email == "testuser@example.com"
         assert found.hashed_password == "hashed"
         assert found.is_admin is False
         assert found.id is not None

@@ -35,7 +35,7 @@ async def test_chat_session_and_messages_create_and_query(async_engine, async_se
         await conn.run_sync(Base.metadata.create_all)
 
     async with async_session_maker() as session:
-        user = User(username="chatuser", hashed_password="x", is_admin=False)
+        user = User(username="chatuser", email="chatuser@test.example", hashed_password="x", is_admin=False)
         session.add(user)
         await session.commit()
         await session.refresh(user)

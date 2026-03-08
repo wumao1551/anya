@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>批改作业 - 高数学习 AI 平台</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="js/render-markdown-math.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --bg-card: rgba(30, 41, 59, 0.95);
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --warning: #f59e0b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-light: rgba(148, 163, 184, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+    }
+
+    /* 浅色模式变量覆盖 */
+    [data-theme="light"] {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-tertiary: #e2e8f0;
+      --bg-card: rgba(248, 250, 252, 0.95);
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --border: rgba(100, 116, 139, 0.2);
+      --border-light: rgba(100, 116, 139, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+    }
+    body[data-theme="light"] { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #ffffff 100%); }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    body[data-theme="light"] .header { background: rgba(255, 255, 255, 0.95); }
+
+    .theme-toggle {
+      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: var(--radius-full);
+      background: transparent; border: none;
+      color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+    }
+    .theme-toggle:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+    .theme-toggle svg { transition: opacity 0.3s; }
+    [data-theme="light"] .theme-icon-sun { display: block; }
+    [data-theme="light"] .theme-icon-moon { display: none; }
+    [data-theme="dark"] .theme-icon-sun { display: none; }
+    [data-theme="dark"] .theme-icon-moon { display: block; }
+
+    .header-inner {
+      max-width: 1400px; margin: 0 auto; padding: 0 24px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent), var(--success));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700; color: white;
+    }
+
+    .brand-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+
+    .main-nav { display: none; align-items: center; gap: 4px; }
+    @media (min-width: 1024px) { .main-nav { display: flex; } }
+
+    .nav-link {
+      padding: 8px 14px; border-radius: var(--radius-full);
+      font-size: 14px; color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+    .nav-link.active { color: var(--accent); background: var(--accent-soft); }
+
+    .user-area { display: flex; align-items: center; gap: 12px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 16px; border-radius: var(--radius-full);
+      font-size: 14px; font-weight: 500; border: none; cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--accent-hover), #3b82f6);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #16a34a; }
+    .btn-success:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-ghost { background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    .user-dropdown { position: relative; }
+
+    .user-trigger {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: var(--radius-full);
+      cursor: pointer; transition: all 0.2s;
+    }
+
+    .user-trigger:hover { background: var(--bg-tertiary); }
+
+    .user-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 600; color: var(--accent);
+      overflow: hidden;
+    }
+
+    .dropdown-arrow { font-size: 10px; color: var(--text-muted); transition: transform 0.2s; }
+    .user-dropdown.open .dropdown-arrow { transform: rotate(180deg); }
+
+    .dropdown-menu {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      min-width: 180px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      opacity: 0; visibility: hidden;
+      transform: translateY(-10px); transition: all 0.2s;
+    }
+
+    .user-dropdown.open .dropdown-menu {
+      opacity: 1; visibility: visible; transform: translateY(0);
+    }
+
+    .dropdown-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; font-size: 14px;
+      color: var(--text-secondary); cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .dropdown-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+    .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    .main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+    .page-title { font-size: 24px; font-weight: 600; margin-bottom: 24px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 16px; font-weight: 600;
+    }
+
+    .card-body { padding: 20px; }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--bg-primary);
+    }
+
+    .upload-zone:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .upload-zone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .upload-zone-icon { font-size: 40px; margin-bottom: 8px; opacity: 0.7; }
+
+    .upload-zone-text { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
+
+    .upload-zone-hint { font-size: 12px; color: var(--text-muted); }
+
+    .form-group { margin-top: 16px; }
+
+    .form-label { display: block; font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
+
+    .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 14px;
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-textarea:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .form-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .preview-item {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: var(--bg-tertiary);
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-item .remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--danger);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-item .remove-btn:hover { background: #dc2626; }
+
+    .summary-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card .summary-line { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
+
+    .summary-card .summary-line:last-child { margin-bottom: 0; }
+
+    .result-list { display: flex; flex-direction: column; gap: 16px; }
+
+    .question-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+    }
+
+    .question-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .question-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .question-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .question-badge.correct { background: var(--success-soft); color: var(--success); }
+
+    .question-badge.incorrect { background: var(--danger-soft); color: var(--danger); }
+
+    .question-comment {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      padding: 12px 24px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      color: var(--text-primary);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 300;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .hidden { display: none !important; }
+
+    .error-msg { font-size: 14px; color: var(--danger); margin-top: 8px; }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="header">
+    <div class="header-inner">
+      <a href="/static/index.html" class="brand">
+        <div class="brand-icon">∫</div>
+        <span class="brand-title">高数学习 AI 平台</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="/static/index.html" class="nav-link">首页</a>
+        <a href="/static/plans.html" class="nav-link">计划</a>
+        <a href="/static/checkins.html" class="nav-link">打卡</a>
+        <a href="/static/search.html" class="nav-link">拍照搜题</a>
+        <a href="/static/homework.html" class="nav-link active">批改作业</a>
+        <a href="/static/materials.html" class="nav-link">资料</a>
+        <a href="/static/wrong-questions.html" class="nav-link">错题集</a>
+        <a href="/static/favorites.html" class="nav-link">收藏</a>
+      </nav>
+
+      <div class="user-area">
+        <button class="theme-toggle" id="theme-toggle" aria-label="切换主题">
+          <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <div id="auth-buttons">
+          <a href="/static/login.html?next=/static/homework.html" class="btn btn-primary btn-sm">登录</a>
+          <a href="/static/register.html" class="btn btn-secondary btn-sm">注册</a>
+        </div>
+
+        <div id="user-dropdown" class="user-dropdown hidden">
+          <div class="user-trigger" id="user-trigger">
+            <div class="user-avatar" id="user-avatar">U</div>
+            <span class="user-name" id="user-name">用户</span>
+            <span class="dropdown-arrow">▼</span>
+          </div>
+          <div class="dropdown-menu">
+            <a href="/static/account.html" class="dropdown-item"><span>👤</span> 个人中心</a>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item" id="logout-btn"><span>🚪</span> 退出登录</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <h1 class="page-title">批改作业</h1>
+
+    <div class="card" id="upload-card">
+      <div class="card-header">上传作业图片</div>
+      <div class="card-body">
+        <div class="upload-zone" id="upload-zone">
+          <div class="upload-zone-icon">📄</div>
+          <div class="upload-zone-text">拖拽图片到此处，或点击选择（最多 5 张）</div>
+          <div class="upload-zone-hint">支持 jpg / png / webp，单张 ≤ 10MB</div>
+        </div>
+        <input type="file" id="file-input" accept="image/*" multiple hidden>
+
+        <div class="form-group">
+          <label class="form-label">整体说明（可选）</label>
+          <textarea
+            class="form-textarea"
+            id="instruction"
+            placeholder="如「期末卷第 1～5 题」「请重点关注解题步骤」"
+            maxlength="1000"
+          ></textarea>
+          <div class="form-hint">最多 1000 字</div>
+        </div>
+
+        <div id="upload-error" class="error-msg hidden"></div>
+
+        <button class="btn btn-primary" id="grade-btn" disabled style="margin-top: 16px;">
+          <span>✏️</span> 开始批改
+        </button>
+
+        <div id="preview-area" class="hidden" style="margin-top: 16px;">
+          <div class="preview-grid" id="preview-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="result-card" style="margin-top: 24px;">
+      <div class="card-header">批改结果</div>
+      <div class="card-body">
+        <div class="summary-card" id="summary-card">
+          <div class="summary-line" id="summary-count"></div>
+          <div class="summary-line" id="summary-time"></div>
+          <div class="summary-line">以下为本次批改结果，可在每题右上角加入错题集。</div>
+        </div>
+
+        <div class="result-list" id="result-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_BASE = '';
+    const TOKEN_KEY = 'gaoshu_token';
+    const SESSION_TOKEN_KEY = 'gaoshu_session_token';
+    const MAX_IMAGES = 5;
+    const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+    }
+
+    function authHeaders(extra = {}) {
+      const h = { ...extra };
+      const token = getToken();
+      if (token) h['Authorization'] = 'Bearer ' + token;
+      return h;
+    }
+
+    function initTheme() { loadUserTheme(); }
+    async function loadUserTheme() {
+      try {
+        const res = await fetch(API_BASE + '/api/account/preferences/theme', { headers: authHeaders() });
+        if (res.ok) { const data = await res.json(); applyTheme(data.theme || 'light'); }
+        else { applyTheme(localStorage.getItem('theme') || 'light'); }
+      } catch (e) { applyTheme(localStorage.getItem('theme') || 'light'); }
+    }
+    function applyTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    }
+    function toggleTheme() {
+      const t = document.body.getAttribute('data-theme') || 'light';
+      applyTheme(t === 'light' ? 'dark' : 'light');
+      saveUserTheme(t === 'light' ? 'dark' : 'light');
+    }
+    async function saveUserTheme(theme) {
+      try {
+        await fetch(API_BASE + '/api/account/preferences/theme', {
+          method: 'PUT',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ theme })
+        });
+      } catch (e) { console.error('Failed to save theme:', e); }
+    }
+
+    function setupAuth() {
+      const token = getToken();
+      const authButtons = document.getElementById('auth-buttons');
+      const userDropdown = document.getElementById('user-dropdown');
+
+      if (token) {
+        authButtons.classList.add('hidden');
+        userDropdown.classList.remove('hidden');
+
+        fetch(API_BASE + '/api/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
+          .then(r => r.ok ? r.json() : Promise.reject())
+          .then(user => {
+            const nameEl = document.getElementById('user-name');
+            const avatar = document.getElementById('user-avatar');
+            nameEl.textContent = user.username || '用户';
+            const initial = (user.username || 'U').charAt(0).toUpperCase();
+            avatar.textContent = '';
+            avatar.querySelectorAll('img').forEach(i => i.remove());
+            if (user.avatar_url) {
+              const img = document.createElement('img');
+              img.src = user.avatar_url;
+              img.alt = '';
+              img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
+              img.onerror = function() { this.remove(); avatar.textContent = initial; };
+              avatar.appendChild(img);
+            } else {
+              avatar.textContent = initial;
+            }
+          })
+          .catch(() => {
+            localStorage.removeItem(TOKEN_KEY);
+            sessionStorage.removeItem(SESSION_TOKEN_KEY);
+            authButtons.classList.remove('hidden');
+            userDropdown.classList.add('hidden');
+          });
+      } else {
+        authButtons.classList.remove('hidden');
+        userDropdown.classList.add('hidden');
+      }
+
+      document.getElementById('user-trigger')?.addEventListener('click', () => {
+        userDropdown.classList.toggle('open');
+      });
+
+      document.getElementById('logout-btn')?.addEventListener('click', () => {
+        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+        window.location.reload();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!userDropdown.contains(e.target)) userDropdown.classList.remove('open');
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function showUploadError(msg) {
+      const el = document.getElementById('upload-error');
+      el.textContent = msg || '';
+      el.classList.toggle('hidden', !msg);
+    }
+
+    let selectedFiles = [];
+
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('file-input');
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      const files = e.dataTransfer?.files;
+      if (files && files.length) handleFiles(Array.from(files));
+    });
+
+    fileInput.addEventListener('change', () => {
+      const files = fileInput.files;
+      if (files && files.length) handleFiles(Array.from(files));
+      fileInput.value = '';
+    });
+
+    function handleFiles(files) {
+      showUploadError('');
+      const valid = [];
+      for (const f of files) {
+        if (!f.type.startsWith('image/')) {
+          showUploadError('仅支持图片文件（jpg/png/webp 等）');
+          continue;
+        }
+        if (f.size > MAX_IMAGE_BYTES) {
+          showUploadError('单张图片不能超过 10MB');
+          return;
+        }
+        valid.push(f);
+      }
+      selectedFiles = selectedFiles.concat(valid).slice(0, MAX_IMAGES);
+      if (selectedFiles.length > MAX_IMAGES) {
+        showUploadError('单次最多上传 5 张作业图片，请分多次批改');
+        selectedFiles = selectedFiles.slice(0, MAX_IMAGES);
+      }
+      renderPreview();
+      document.getElementById('grade-btn').disabled = selectedFiles.length === 0;
+    }
+
+    function removeFile(index) {
+      selectedFiles.splice(index, 1);
+      renderPreview();
+      document.getElementById('grade-btn').disabled = selectedFiles.length === 0;
+      showUploadError('');
+    }
+
+    function renderPreview() {
+      const grid = document.getElementById('preview-grid');
+      const area = document.getElementById('preview-area');
+      grid.innerHTML = '';
+      if (selectedFiles.length === 0) {
+        area.classList.add('hidden');
+        return;
+      }
+      area.classList.remove('hidden');
+      selectedFiles.forEach((file, i) => {
+        const div = document.createElement('div');
+        div.className = 'preview-item';
+        const img = document.createElement('img');
+        img.alt = file.name;
+        const reader = new FileReader();
+        reader.onload = (e) => { img.src = e.target.result; };
+        reader.readAsDataURL(file);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'remove-btn';
+        btn.textContent = '×';
+        btn.title = '移除';
+        btn.addEventListener('click', (e) => { e.stopPropagation(); removeFile(i); });
+        div.appendChild(img);
+        div.appendChild(btn);
+        grid.appendChild(div);
+      });
+    }
+
+    let currentResults = [];
+    let addedToWrong = {};
+
+    document.getElementById('grade-btn').addEventListener('click', async () => {
+      if (selectedFiles.length === 0 || !getToken()) {
+        showToast('请先登录并选择至少一张作业图片');
+        return;
+      }
+
+      const btn = document.getElementById('grade-btn');
+      btn.disabled = true;
+      btn.innerHTML = '批改中…';
+
+      const fd = new FormData();
+      selectedFiles.forEach(f => fd.append('files', f));
+      const instruction = document.getElementById('instruction').value.trim();
+      if (instruction) fd.append('instruction', instruction);
+
+      try {
+        const r = await fetch(API_BASE + '/api/homework/grade/images', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + getToken() },
+          body: fd
+        });
+
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          throw new Error(data.detail || '批改失败');
+        }
+
+        currentResults = (data.results || []).slice().sort((a, b) => a.question_index - b.question_index);
+        addedToWrong = {};
+
+        document.getElementById('result-card').classList.remove('hidden');
+
+        const countEl = document.getElementById('summary-count');
+        countEl.textContent = '本次共批改 ' + currentResults.length + ' 题';
+
+        const timeEl = document.getElementById('summary-time');
+        const now = new Date();
+        timeEl.textContent = '批改时间：' + now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+        const listEl = document.getElementById('result-list');
+        listEl.innerHTML = '';
+        currentResults.forEach((q, idx) => {
+          const card = document.createElement('div');
+          card.className = 'question-card';
+          const badgeClass = q.correct ? 'correct' : 'incorrect';
+          const badgeText = q.correct ? '回答正确' : '回答错误';
+          card.innerHTML =
+            '<div class="question-card-header">' +
+              '<span class="question-card-title">第 ' + q.question_index + ' 题</span>' +
+              '<span class="question-badge ' + badgeClass + '">' + badgeText + '</span>' +
+              '<button type="button" class="btn btn-success btn-sm add-wrong-btn" data-index="' + idx + '">加入错题集</button>' +
+            '</div>' +
+            '<div class="question-comment"></div>';
+          listEl.appendChild(card);
+          const commentEl = card.querySelector('.question-comment');
+          if (commentEl && typeof renderMarkdownWithMath === 'function') {
+            renderMarkdownWithMath(commentEl, q.comment || '');
+          } else if (commentEl) {
+            commentEl.textContent = q.comment || '';
+          }
+        });
+
+        listEl.querySelectorAll('.add-wrong-btn').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(this.dataset.index, 10);
+            addQuestionToWrong(idx);
+          });
+        });
+
+        showToast('批改完成');
+      } catch (err) {
+        showToast(err.message || '批改失败，请检查网络后重试');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>✏️</span> 开始批改';
+      }
+    });
+
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    async function addQuestionToWrong(idx) {
+      const q = currentResults[idx];
+      if (!q || !getToken()) {
+        showToast('请先登录');
+        return;
+      }
+      if (addedToWrong[idx]) {
+        showToast('已加入错题集');
+        return;
+      }
+
+      const btns = document.querySelectorAll('.add-wrong-btn');
+      const btn = btns[idx];
+      if (btn) btn.disabled = true;
+
+      try {
+        const r = await fetch(API_BASE + '/api/wrong-questions', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + getToken(),
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            source: 'homework',
+            source_id: 0,
+            question_summary: '第 ' + q.question_index + ' 题：' + (q.comment || '').slice(0, 80),
+            answer_text: q.comment || '',
+            question_text: (q.question_text ?? '')
+          })
+        });
+
+        if (!r.ok) {
+          const data = await r.json().catch(() => ({}));
+          throw new Error(data.detail || '加入失败');
+        }
+
+        addedToWrong[idx] = true;
+        if (btn) {
+          btn.textContent = '已加入';
+          btn.disabled = true;
+        }
+        showToast('已加入错题集');
+      } catch (err) {
+        if (err.message && (err.message.includes('已存在') || err.message.includes('already'))) {
+          addedToWrong[idx] = true;
+          if (btn) { btn.textContent = '已加入'; btn.disabled = true; }
+        }
+        showToast(err.message || '加入失败');
+      }
+    }
+
+    initTheme();
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+    setupAuth();
+  </script>
+</body>
+</html>

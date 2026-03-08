@@ -8,6 +8,8 @@ import httpx
 DEFAULT_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
 CHAT_COMPLETIONS_PATH = "/chat/completions"
 DEFAULT_MODEL = "glm-4-flash"
+# 视觉/多模态请求耗时长，读超时设为 5 分钟
+HTTP_READ_TIMEOUT = 300.0
 
 
 async def chat(
@@ -27,7 +29,7 @@ async def chat(
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
-    async with httpx.AsyncClient(timeout=60.0) as client:
+    async with httpx.AsyncClient(timeout=HTTP_READ_TIMEOUT) as client:
         resp = await client.post(url, json=payload, headers=headers)
         if resp.status_code != 200:
             raise RuntimeError(f"GLM request failed: {resp.status_code}")
@@ -52,7 +54,7 @@ async def chat_stream(
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
-    async with httpx.AsyncClient(timeout=60.0) as client:
+    async with httpx.AsyncClient(timeout=HTTP_READ_TIMEOUT) as client:
         async with client.stream(
             "POST", url, json=payload, headers=headers
         ) as resp:
@@ -84,20 +86,22 @@ def build_vision_message(
     """
     Build a multimodal user message for GLM Vision (OpenAI compatible schema).
 
+    Puts image first so the vision model clearly receives the image; then text instruction.
     content: [
-      {"type": "text", "text": "..."},
-      {"type": "image_url", "image_url": {"url": "..."}}
+      {"type": "image_url", "image_url": {"url": "..."}},
+      {"type": "text", "text": "..."}
     ]
     """
     if not image_url and not image_base64:
         raise ValueError("image_url or image_base64 is required")
 
-    parts: list[dict] = [{"type": "text", "text": prompt}]
     if image_url:
-        parts.append({"type": "image_url", "image_url": {"url": image_url}})
+        image_part = {"type": "image_url", "image_url": {"url": image_url}}
     else:
         data_uri = f"data:{mime_type};base64,{image_base64}"
-        parts.append({"type": "image_url", "image_url": {"url": data_uri}})
+        image_part = {"type": "image_url", "image_url": {"url": data_uri}}
+    text_part = {"type": "text", "text": prompt}
+    parts: list[dict] = [image_part, text_part]
 
     return {"role": "user", "content": parts}
 

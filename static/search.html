@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拍照搜题 - 高数学习 AI 平台</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --bg-card: rgba(30, 41, 59, 0.95);
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --danger: #ef4444;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-light: rgba(148, 163, 184, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+    }
+
+    /* 浅色模式变量覆盖 */
+    [data-theme="light"] {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-tertiary: #e2e8f0;
+      --bg-card: rgba(248, 250, 252, 0.95);
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --border: rgba(100, 116, 139, 0.2);
+      --border-light: rgba(100, 116, 139, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    body[data-theme="light"] {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #ffffff 100%);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    body[data-theme="light"] .header {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .theme-toggle {
+      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: var(--radius-full);
+      background: transparent; border: none;
+      color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+    }
+    .theme-toggle:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+    .theme-toggle svg { transition: opacity 0.3s; }
+    [data-theme="light"] .theme-icon-sun { display: block; }
+    [data-theme="light"] .theme-icon-moon { display: none; }
+    [data-theme="dark"] .theme-icon-sun { display: none; }
+    [data-theme="dark"] .theme-icon-moon { display: block; }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+    .brand-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent), var(--success));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700; color: white;
+    }
+
+    .brand-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+
+    .main-nav { display: none; align-items: center; gap: 4px; }
+    @media (min-width: 1024px) { .main-nav { display: flex; } }
+
+    .nav-link {
+      padding: 8px 14px; border-radius: var(--radius-full);
+      font-size: 14px; color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+    .nav-link.active { color: var(--accent); background: var(--accent-soft); }
+
+    .user-area { display: flex; align-items: center; gap: 12px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 16px; border-radius: var(--radius-full);
+      font-size: 14px; font-weight: 500; border: none; cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--accent-hover), #3b82f6);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: var(--bg-secondary); border-color: var(--text-muted); }
+
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #16a34a; }
+    .btn-success:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    .user-dropdown { position: relative; }
+
+    .user-trigger {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: var(--radius-full);
+      cursor: pointer; transition: all 0.2s;
+    }
+
+    .user-trigger:hover { background: var(--bg-tertiary); }
+
+    .user-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 600; color: var(--accent);
+      overflow: hidden;
+    }
+
+    .dropdown-arrow { font-size: 10px; color: var(--text-muted); transition: transform 0.2s; }
+    .user-dropdown.open .dropdown-arrow { transform: rotate(180deg); }
+
+    .dropdown-menu {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      min-width: 180px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      opacity: 0; visibility: hidden;
+      transform: translateY(-10px); transition: all 0.2s;
+    }
+
+    .user-dropdown.open .dropdown-menu {
+      opacity: 1; visibility: visible; transform: translateY(0);
+    }
+
+    .dropdown-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; font-size: 14px;
+      color: var(--text-secondary); cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .dropdown-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+    .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* Main */
+    .main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+    .page-title { font-size: 24px; font-weight: 600; margin-bottom: 24px; }
+
+    .content-grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 1024px) {
+      .content-grid { grid-template-columns: 1fr 280px; }
+    }
+
+    /* Upload Area */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--bg-card);
+    }
+
+    .upload-zone:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .upload-zone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .upload-zone-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.7; }
+
+    .upload-zone-text { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
+
+    .upload-zone-hint { font-size: 12px; color: var(--text-muted); }
+
+    .form-group { margin-top: 16px; }
+
+    .form-label { display: block; font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .form-textarea { resize: vertical; min-height: 80px; }
+
+    .form-input:focus, .form-textarea:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    /* Result Area */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 16px; font-weight: 600;
+    }
+
+    .card-body { padding: 20px; }
+
+    .result-image {
+      max-width: 100%;
+      max-height: 400px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .result-content {
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .result-content p { margin-bottom: 12px; }
+    .result-content ul, .result-content ol { margin: 12px 0; padding-left: 24px; }
+    .result-content pre {
+      background: var(--bg-primary);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    .result-content code {
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .result-content pre code { background: none; padding: 0; }
+
+    /* History Sidebar */
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      height: fit-content;
+    }
+
+    .sidebar-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 14px; font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .history-list {
+      padding: 12px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .history-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+    .history-empty {
+      padding: 24px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      padding: 12px 24px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      color: var(--text-primary);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 300;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="header">
+    <div class="header-inner">
+      <a href="/static/index.html" class="brand">
+        <div class="brand-icon">∫</div>
+        <span class="brand-title">高数学习 AI 平台</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="/static/index.html" class="nav-link">首页</a>
+        <a href="/static/plans.html" class="nav-link">计划</a>
+        <a href="/static/checkins.html" class="nav-link">打卡</a>
+        <a href="/static/search.html" class="nav-link active">拍照搜题</a>
+        <a href="/static/homework.html" class="nav-link">批改作业</a>
+        <a href="/static/materials.html" class="nav-link">资料</a>
+        <a href="/static/wrong-questions.html" class="nav-link">错题集</a>
+        <a href="/static/favorites.html" class="nav-link">收藏</a>
+      </nav>
+
+      <div class="user-area">
+        <button class="theme-toggle" id="theme-toggle" aria-label="切换主题">
+          <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <div id="auth-buttons">
+          <a href="/static/login.html?next=/static/search.html" class="btn btn-primary btn-sm">登录</a>
+          <a href="/static/register.html" class="btn btn-secondary btn-sm">注册</a>
+        </div>
+
+        <div id="user-dropdown" class="user-dropdown hidden">
+          <div class="user-trigger" id="user-trigger">
+            <div class="user-avatar" id="user-avatar">U</div>
+            <span class="user-name" id="user-name">用户</span>
+            <span class="dropdown-arrow">▼</span>
+          </div>
+          <div class="dropdown-menu">
+            <a href="/static/account.html" class="dropdown-item"><span>👤</span> 个人中心</a>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item" id="logout-btn"><span>🚪</span> 退出登录</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <h1 class="page-title">拍照搜题</h1>
+
+    <div class="content-grid">
+      <div>
+        <!-- Upload -->
+        <div class="card" id="upload-card">
+          <div class="card-header">上传题目图片</div>
+          <div class="card-body">
+            <div class="upload-zone" id="upload-zone">
+              <div class="upload-zone-icon">📷</div>
+              <div class="upload-zone-text">拖拽图片到此处，或点击选择</div>
+              <div class="upload-zone-hint">支持 jpg / png / webp，单张 ≤ 10MB</div>
+            </div>
+            <input type="file" id="file-input" accept="image/*" hidden>
+
+            <div class="form-group">
+              <label class="form-label">文字说明（可选）</label>
+              <textarea
+                class="form-textarea"
+                id="question-text"
+                placeholder="补充题干或背景说明，如「期中卷第 3 题」"
+              ></textarea>
+            </div>
+
+            <button class="btn btn-primary" id="parse-btn" disabled>
+              <span>🔍</span> 开始解析
+            </button>
+
+            <div id="upload-preview" class="hidden" style="margin-top: 16px;">
+              <img id="preview-img" class="result-image" alt="题目图片">
+            </div>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div class="card hidden" id="result-card">
+          <div class="card-header">解析结果</div>
+          <div class="card-body">
+            <img id="result-img" class="result-image" alt="题目图片">
+            <div id="result-content" class="result-content"></div>
+            <div style="margin-top: 20px;">
+              <button class="btn btn-success" id="add-wrong-btn">
+                <span>➕</span> 加入错题集
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="sidebar">
+        <div class="sidebar-header">最近 5 次搜题记录</div>
+        <div class="history-list" id="history-list">
+          <div class="history-empty" id="history-empty">暂无记录</div>
+          <div id="history-items"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="js/render-markdown-math.js"></script>
+
+  <script>
+    const API_BASE = '';
+    const TOKEN_KEY = 'gaoshu_token';
+    const SESSION_TOKEN_KEY = 'gaoshu_session_token';
+    const HISTORY_KEY = 'gaoshu_search_history';
+    const MAX_HISTORY = 5;
+    const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+    }
+
+    function authHeaders(extra = {}) {
+      const h = { ...extra };
+      const token = getToken();
+      if (token) h['Authorization'] = 'Bearer ' + token;
+      return h;
+    }
+
+    function initTheme() { loadUserTheme(); }
+
+    async function loadUserTheme() {
+      try {
+        const res = await fetch(API_BASE + '/api/account/preferences/theme', { headers: authHeaders() });
+        if (res.ok) {
+          const data = await res.json();
+          applyTheme(data.theme || 'light');
+        } else {
+          applyTheme(localStorage.getItem('theme') || 'light');
+        }
+      } catch (e) {
+        applyTheme(localStorage.getItem('theme') || 'light');
+      }
+    }
+
+    function applyTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    }
+
+    function toggleTheme() {
+      const t = document.body.getAttribute('data-theme') || 'light';
+      const next = t === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      saveUserTheme(next);
+    }
+
+    async function saveUserTheme(theme) {
+      try {
+        await fetch(API_BASE + '/api/account/preferences/theme', {
+          method: 'PUT',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ theme })
+        });
+      } catch (e) { console.error('Failed to save theme:', e); }
+    }
+
+    function setupAuth() {
+      const token = getToken();
+      const authButtons = document.getElementById('auth-buttons');
+      const userDropdown = document.getElementById('user-dropdown');
+
+      if (token) {
+        authButtons.classList.add('hidden');
+        userDropdown.classList.remove('hidden');
+
+        fetch(API_BASE + '/api/auth/me', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        })
+          .then(r => r.ok ? r.json() : Promise.reject())
+          .then(user => {
+            const nameEl = document.getElementById('user-name');
+            const avatar = document.getElementById('user-avatar');
+            nameEl.textContent = user.username || '用户';
+            const initial = (user.username || 'U').charAt(0).toUpperCase();
+            avatar.textContent = '';
+            avatar.querySelectorAll('img').forEach(i => i.remove());
+            if (user.avatar_url) {
+              const img = document.createElement('img');
+              img.src = user.avatar_url;
+              img.alt = '';
+              img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
+              img.onerror = function() { this.remove(); avatar.textContent = initial; };
+              avatar.appendChild(img);
+            } else {
+              avatar.textContent = initial;
+            }
+          })
+          .catch(() => {
+            localStorage.removeItem(TOKEN_KEY);
+            sessionStorage.removeItem(SESSION_TOKEN_KEY);
+            authButtons.classList.remove('hidden');
+            userDropdown.classList.add('hidden');
+          });
+      } else {
+        authButtons.classList.remove('hidden');
+        userDropdown.classList.add('hidden');
+      }
+
+      document.getElementById('user-trigger')?.addEventListener('click', () => {
+        userDropdown.classList.toggle('open');
+      });
+
+      document.getElementById('logout-btn')?.addEventListener('click', () => {
+        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+        window.location.reload();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!userDropdown.contains(e.target)) userDropdown.classList.remove('open');
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function getHistory() {
+      try {
+        const s = localStorage.getItem(HISTORY_KEY);
+        return s ? JSON.parse(s) : [];
+      } catch (_) { return []; }
+    }
+
+    function saveHistory(arr) {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(-MAX_HISTORY)));
+    }
+
+    function compressImageDataUrl(dataUrl, maxWidth) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          if (img.width <= maxWidth && img.height <= maxWidth) {
+            resolve(dataUrl);
+            return;
+          }
+          const c = document.createElement('canvas');
+          const scale = maxWidth / Math.max(img.width, img.height);
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          try {
+            resolve(c.toDataURL('image/jpeg', 0.7));
+          } catch (_) { resolve(dataUrl); }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function addToHistory(item) {
+      if (item.image_data && item.image_data.length > 150000) {
+        item.image_data = await compressImageDataUrl(item.image_data, 600);
+      }
+      try {
+        const hist = getHistory();
+        const filtered = hist.filter(h => h.record_id !== item.record_id);
+        filtered.push(item);
+        saveHistory(filtered);
+        renderHistory();
+      } catch (_) {
+        if (item.image_data) delete item.image_data;
+        const hist = getHistory();
+        const filtered = hist.filter(h => h.record_id !== item.record_id);
+        filtered.push(item);
+        saveHistory(filtered);
+        renderHistory();
+      }
+    }
+
+    function renderHistory() {
+      const hist = getHistory();
+      const empty = document.getElementById('history-empty');
+      const items = document.getElementById('history-items');
+
+      empty.classList.toggle('hidden', hist.length > 0);
+      items.innerHTML = '';
+
+      hist.slice().reverse().forEach(h => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.textContent = h.title || '搜题记录 ' + h.record_id;
+        div.addEventListener('click', () => restoreHistory(h));
+        items.appendChild(div);
+      });
+    }
+
+    function restoreHistory(h) {
+      document.getElementById('upload-preview').classList.add('hidden');
+      document.getElementById('result-card').classList.remove('hidden');
+
+      const img = document.getElementById('result-img');
+      img.src = h.image_data || (h.image_path ? '/static/uploads/' + h.image_path : '') || '';
+
+      const content = document.getElementById('result-content');
+      renderAnswer(content, h.answer);
+
+      document.getElementById('question-text').value = h.question_text || '';
+      currentResult = {
+        record_id: h.record_id,
+        answer: h.answer,
+        question_summary: h.title || ('搜题记录 ' + h.record_id),
+        question_text: h.question_text || '',
+        added_to_wrong: h.added_to_wrong || false
+      };
+      document.getElementById('add-wrong-btn').disabled = currentResult.added_to_wrong;
+      if (currentResult.added_to_wrong) {
+        document.getElementById('add-wrong-btn').textContent = '已加入错题集';
+      }
+    }
+
+    function renderAnswer(container, text) {
+      if (typeof renderMarkdownWithMath === 'function') {
+        renderMarkdownWithMath(container, text || '');
+      } else {
+        container.innerHTML = '';
+        if (text) container.textContent = text;
+      }
+    }
+
+    let currentFile = null;
+    let currentResult = null;
+
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('file-input');
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      const files = e.dataTransfer?.files;
+      if (files && files[0]) handleFile(files[0]);
+    });
+
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files?.[0];
+      if (f) handleFile(f);
+      fileInput.value = '';
+    });
+
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('仅支持图片文件');
+        return;
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        showToast('图片大小不能超过 10MB');
+        return;
+      }
+      currentFile = file;
+      document.getElementById('parse-btn').disabled = false;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const preview = document.getElementById('upload-preview');
+        const img = document.getElementById('preview-img');
+        img.src = e.target.result;
+        preview.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('parse-btn').addEventListener('click', async () => {
+      if (!currentFile || !getToken()) {
+        showToast('请先登录并选择图片');
+        return;
+      }
+
+      const btn = document.getElementById('parse-btn');
+      btn.disabled = true;
+      btn.textContent = '解析中…';
+
+      const fd = new FormData();
+      fd.append('file', currentFile);
+      const qtext = document.getElementById('question-text').value.trim();
+      if (qtext) fd.append('question_text', qtext);
+
+      try {
+        const r = await fetch(API_BASE + '/api/search/photo', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + getToken() },
+          body: fd
+        });
+
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          throw new Error(data.detail || '解析失败');
+        }
+
+        const recordId = data.record_id;
+        const answer = data.answer;
+
+        currentResult = {
+          record_id: recordId,
+          answer: answer,
+          question_summary: (answer || '').slice(0, 50) + (answer && answer.length > 50 ? '…' : ''),
+          question_text: qtext,
+          added_to_wrong: false
+        };
+
+        document.getElementById('result-card').classList.remove('hidden');
+        document.getElementById('result-img').src = document.getElementById('preview-img').src;
+        renderAnswer(document.getElementById('result-content'), answer);
+        document.getElementById('add-wrong-btn').disabled = false;
+        document.getElementById('add-wrong-btn').textContent = '➕ 加入错题集';
+
+        const previewSrc = document.getElementById('preview-img').src;
+        const histItem = {
+          record_id: recordId,
+          title: '搜题记录（自动）',
+          image_data: previewSrc,
+          answer: answer,
+          question_text: qtext,
+          added_to_wrong: false
+        };
+
+        await addToHistory(histItem);
+        showToast('解析完成');
+      } catch (err) {
+        showToast(err.message || '解析失败');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔍</span> 开始解析';
+      }
+    });
+
+    document.getElementById('add-wrong-btn').addEventListener('click', async () => {
+      if (!currentResult || !getToken()) {
+        showToast('请先登录');
+        return;
+      }
+      if (currentResult.added_to_wrong) {
+        showToast('已加入错题集');
+        return;
+      }
+
+      const btn = document.getElementById('add-wrong-btn');
+      btn.disabled = true;
+
+      const WQ_IMAGE_MAX = 2 * 1024 * 1024; // 2MB
+      const fd = new FormData();
+      fd.append('source', 'search');
+      fd.append('source_id', String(currentResult.record_id));
+      fd.append('question_summary', currentResult.question_summary);
+      fd.append('answer_text', currentResult.answer || '');
+      fd.append('question_text', currentResult.question_text || '');
+      if (currentFile) {
+        if (currentFile.size > WQ_IMAGE_MAX) {
+          showToast('题目图片超过 2MB，已不包含图片加入错题集');
+        } else {
+          fd.append('file', currentFile, currentFile.name || 'image.png');
+        }
+      }
+
+      try {
+        const r = await fetch(API_BASE + '/api/wrong-questions', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + getToken() },
+          body: fd
+        });
+
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          throw new Error(data.detail || '加入失败');
+        }
+
+        currentResult.added_to_wrong = true;
+        btn.textContent = '已加入错题集';
+        showToast('已加入错题集');
+
+        const hist = getHistory();
+        const idx = hist.findIndex(h => h.record_id === currentResult.record_id);
+        if (idx >= 0) hist[idx].added_to_wrong = true;
+        saveHistory(hist);
+      } catch (err) {
+        if (err.message && err.message.includes('已存在') || err.message.includes('already')) {
+          currentResult.added_to_wrong = true;
+          btn.textContent = '已加入错题集';
+        }
+        showToast(err.message || '加入失败');
+      } finally {
+        btn.disabled = currentResult.added_to_wrong;
+      }
+    });
+
+    initTheme();
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+    setupAuth();
+    renderHistory();
+  </script>
+</body>
+</html>

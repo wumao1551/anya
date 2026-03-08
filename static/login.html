@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 - 高数学习 AI 平台</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --bg-card: rgba(30, 41, 59, 0.95);
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.2);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent), var(--success));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+    }
+    .brand-title { font-size: 16px; font-weight: 600; }
+    .nav-links { display: flex; align-items: center; gap: 12px; }
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .nav-link:hover { color: var(--accent); background: var(--accent-soft); }
+
+    .main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 64px);
+      padding: 24px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+    .login-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .login-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .form-input.error { border-color: var(--danger); }
+    .form-error {
+      font-size: 12px;
+      color: var(--danger);
+      margin-top: 6px;
+    }
+    .form-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .checkbox-row label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: white;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--accent-hover), #3b82f6);
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .global-error {
+      padding: 12px 16px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      border-radius: var(--radius-sm);
+      color: var(--danger);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .footer-links {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="/static/index.html" class="brand">
+        <span class="brand-icon">数</span>
+        <span class="brand-title">高数学习 AI 平台</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/static/index.html" class="nav-link">首页</a>
+        <a href="/static/register.html" class="nav-link" id="registerLink">注册</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="login-card">
+      <h1 class="login-title">登录高数学习平台</h1>
+      <p class="login-subtitle">请输入您的账号和密码</p>
+
+      <div id="globalError" class="global-error" style="display: none;"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="identifier">用户名或邮箱</label>
+          <input
+            type="text"
+            id="identifier"
+            name="identifier"
+            class="form-input"
+            placeholder="请输入用户名或邮箱"
+            autocomplete="username"
+          />
+          <span id="identifierError" class="form-error" style="display: none;"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">密码</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-input"
+            placeholder="请输入密码"
+            autocomplete="current-password"
+          />
+          <span id="passwordError" class="form-error" style="display: none;"></span>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="remember" name="remember" checked />
+          <label for="remember">在本机记住登录状态</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">登录</button>
+      </form>
+
+      <p class="footer-links">
+        没有账号？<a href="/static/register.html" id="registerLinkFooter">去注册</a>
+      </p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const API_BASE = '/api';
+      const form = document.getElementById('loginForm');
+      const identifierInput = document.getElementById('identifier');
+      const passwordInput = document.getElementById('password');
+      const rememberCheckbox = document.getElementById('remember');
+      const submitBtn = document.getElementById('submitBtn');
+      const globalError = document.getElementById('globalError');
+      const identifierError = document.getElementById('identifierError');
+      const passwordError = document.getElementById('passwordError');
+
+      function getReturnUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const next = params.get('next');
+        if (next && next.startsWith('/')) return next;
+        return '/static/index.html';
+      }
+
+      function updateRegisterLinks() {
+        const returnUrl = getReturnUrl();
+        const nextParam = returnUrl !== '/static/index.html' ? '?next=' + encodeURIComponent(returnUrl) : '';
+        document.getElementById('registerLink').href = '/static/register.html' + nextParam;
+        document.getElementById('registerLinkFooter').href = '/static/register.html' + nextParam;
+      }
+
+      updateRegisterLinks();
+
+      function hideErrors() {
+        globalError.style.display = 'none';
+        globalError.textContent = '';
+        identifierError.style.display = 'none';
+        identifierInput.classList.remove('error');
+        passwordError.style.display = 'none';
+        passwordInput.classList.remove('error');
+      }
+
+      function showFieldError(fieldId, message) {
+        const el = document.getElementById(fieldId + 'Error');
+        if (el) {
+          el.textContent = message;
+          el.style.display = 'block';
+        }
+        const input = document.getElementById(fieldId);
+        if (input) input.classList.add('error');
+      }
+
+      function showGlobalError(message) {
+        globalError.textContent = message;
+        globalError.style.display = 'block';
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideErrors();
+
+        const identifier = identifierInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!identifier) {
+          showFieldError('identifier', '请输入用户名或邮箱');
+          identifierInput.focus();
+          return;
+        }
+        if (!password) {
+          showFieldError('password', '请输入密码');
+          passwordInput.focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+
+        try {
+          const res = await fetch(API_BASE + '/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, password }),
+          });
+
+          const data = await res.json().catch(() => ({}));
+
+          if (res.ok) {
+            const token = data.access_token;
+            if (token) {
+              if (rememberCheckbox.checked) {
+                localStorage.setItem('gaoshu_token', token);
+                sessionStorage.removeItem('gaoshu_session_token');
+              } else {
+                sessionStorage.setItem('gaoshu_session_token', token);
+                localStorage.removeItem('gaoshu_token');
+              }
+            }
+            window.location.href = getReturnUrl();
+            return;
+          }
+
+          if (res.status === 401 || (data.detail && /账号|密码|错误|invalid/i.test(String(data.detail)))) {
+            showGlobalError('账号或密码错误，请重试');
+          } else if (res.status >= 500 || res.status === 0) {
+            showGlobalError('登录服务暂时不可用，请稍后重试');
+          } else {
+            showGlobalError(data.detail || '登录失败，请重试');
+          }
+        } catch (err) {
+          showGlobalError('登录服务暂时不可用，请稍后重试');
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>资料详情 - 高数学习 AI 平台</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --bg-card: rgba(30, 41, 59, 0.95);
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.2);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 900px; margin: 0 auto; padding: 0 24px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent), var(--success));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700; color: white;
+    }
+    .brand-title { font-size: 16px; font-weight: 600; }
+
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-link { padding: 8px 14px; border-radius: var(--radius-full); font-size: 14px; color: var(--text-secondary); }
+    .nav-link:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+
+    .user-area { display: flex; align-items: center; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 16px; border-radius: var(--radius-full);
+      font-size: 14px; font-weight: 500; border: none; cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #2563eb); color: white; }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--accent-hover), #3b82f6); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover:not(:disabled) { background: #dc2626; }
+    .btn-ghost { background: transparent; color: var(--text-secondary); }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    .user-dropdown { position: relative; }
+    .user-trigger { display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; }
+    .user-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 600; color: var(--accent);
+      overflow: hidden;
+    }
+    .dropdown-arrow { font-size: 10px; }
+    .user-dropdown.open .dropdown-arrow { transform: rotate(180deg); }
+    .dropdown-menu {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      min-width: 180px; background: var(--bg-secondary);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      opacity: 0; visibility: hidden; transform: translateY(-10px);
+    }
+    .user-dropdown.open .dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+    .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+    .dropdown-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    .main { max-width: 900px; margin: 0 auto; padding: 24px; }
+
+    .back-bar {
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .detail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .detail-title {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .detail-meta span {
+      padding: 4px 10px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-sm);
+    }
+
+    .detail-desc {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin-bottom: 24px;
+    }
+
+    .detail-ops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .favorite-btn.favorited { color: #f59e0b; }
+
+    .empty-state { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200;
+      opacity: 0; visibility: hidden;
+      transition: all 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; visibility: visible; }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 90%;
+    }
+
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 18px; font-weight: 600; }
+    .modal-close { padding: 8px; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 24px; }
+
+    .modal-body { padding: 24px; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+    .form-textarea { resize: vertical; min-height: 100px; }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      outline: none; border-color: var(--accent);
+    }
+    .form-error { font-size: 12px; color: var(--danger); margin-top: 6px; }
+
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      padding: 12px 24px; border-radius: var(--radius-full);
+      font-size: 14px; color: var(--text-primary);
+      box-shadow: var(--shadow);
+      opacity: 0; transition: all 0.3s; z-index: 300;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="/static/index.html" class="brand">
+        <div class="brand-icon">∫</div>
+        <span class="brand-title">高数学习 AI 平台</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/static/index.html" class="nav-link">首页</a>
+        <a href="/static/plans.html" class="nav-link">计划</a>
+        <a href="/static/materials.html" class="nav-link">资料</a>
+        <a href="/static/favorites.html" class="nav-link">收藏</a>
+        <a href="/static/checkins.html" class="nav-link">打卡</a>
+      </nav>
+      <div class="user-area">
+        <div id="auth-buttons">
+          <a href="/static/login.html" class="btn btn-primary btn-sm" id="login-link">登录</a>
+          <a href="/static/register.html" class="btn btn-secondary btn-sm">注册</a>
+        </div>
+        <div id="user-dropdown" class="user-dropdown hidden">
+          <div class="user-trigger" id="user-trigger">
+            <div class="user-avatar" id="user-avatar">U</div>
+            <span class="user-name" id="user-name">用户</span>
+            <span class="dropdown-arrow">▼</span>
+          </div>
+          <div class="dropdown-menu">
+            <a href="/static/account.html" class="dropdown-item"><span>👤</span> 个人中心</a>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item" id="logout-btn"><span>🚪</span> 退出登录</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="back-bar">
+      <a href="javascript:history.back()" class="back-link">← 返回</a>
+    </div>
+
+    <div id="content-area">
+      <div id="loading" class="empty-state">加载中...</div>
+      <div id="error-state" class="empty-state hidden"></div>
+      <div id="detail-card" class="detail-card hidden"></div>
+    </div>
+
+    <div class="modal-overlay" id="edit-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <span class="modal-title">编辑资料</span>
+          <button type="button" class="modal-close" id="edit-modal-close">×</button>
+        </div>
+        <form id="edit-form">
+          <div class="modal-body">
+            <div id="edit-error" class="form-error hidden"></div>
+            <div class="form-group">
+              <label class="form-label">标题</label>
+              <input type="text" class="form-input" id="edit-title" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">简介/描述</label>
+              <textarea class="form-textarea" id="edit-desc" maxlength="1000"></textarea>
+            </div>
+            <div class="form-group" id="edit-url-group">
+              <label class="form-label">链接 URL</label>
+              <input type="url" class="form-input" id="edit-url">
+            </div>
+            <div class="form-group">
+              <label class="form-label">可见性</label>
+              <select class="form-select" id="edit-visibility">
+                <option value="private">私有</option>
+                <option value="public">公开</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" id="edit-cancel">取消</button>
+            <button type="submit" class="btn btn-primary">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="delete-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <span class="modal-title">删除资料</span>
+          <button type="button" class="modal-close" id="delete-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p id="delete-confirm-text">确定要删除此资料吗？</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="delete-cancel">取消</button>
+          <button type="button" class="btn btn-danger" id="delete-confirm">确认删除</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_BASE = '';
+    const TOKEN_KEY = 'gaoshu_token';
+    const SESSION_TOKEN_KEY = 'gaoshu_session_token';
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+    }
+
+    function getMaterialId() {
+      const p = new URLSearchParams(window.location.search);
+      return parseInt(p.get('id') || '0', 10);
+    }
+
+    function setupAuth() {
+      const token = getToken();
+      const authButtons = document.getElementById('auth-buttons');
+      const userDropdown = document.getElementById('user-dropdown');
+
+      if (token) {
+        authButtons.classList.add('hidden');
+        userDropdown.classList.remove('hidden');
+        fetch(API_BASE + '/api/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
+          .then(r => r.ok ? r.json() : Promise.reject())
+          .then(user => {
+            const nameEl = document.getElementById('user-name');
+            const avatar = document.getElementById('user-avatar');
+            nameEl.textContent = user.username || '用户';
+            const initial = (user.username || 'U').charAt(0).toUpperCase();
+            avatar.textContent = '';
+            avatar.querySelectorAll('img').forEach(i => i.remove());
+            if (user.avatar_url) {
+              const img = document.createElement('img');
+              img.src = user.avatar_url;
+              img.alt = '';
+              img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
+              img.onerror = function() { this.remove(); avatar.textContent = initial; };
+              avatar.appendChild(img);
+            } else {
+              avatar.textContent = initial;
+            }
+            window._currentUserId = user.id;
+          })
+          .catch(() => {
+            localStorage.removeItem(TOKEN_KEY);
+            sessionStorage.removeItem(SESSION_TOKEN_KEY);
+            authButtons.classList.remove('hidden');
+            userDropdown.classList.add('hidden');
+            window._currentUserId = null;
+          });
+      } else {
+        authButtons.classList.remove('hidden');
+        userDropdown.classList.add('hidden');
+        window._currentUserId = null;
+      }
+
+      document.getElementById('user-trigger')?.addEventListener('click', () => userDropdown.classList.toggle('open'));
+      document.getElementById('logout-btn')?.addEventListener('click', () => {
+        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+        window.location.reload();
+      });
+      document.addEventListener('click', (e) => {
+        if (!userDropdown.contains(e.target)) userDropdown.classList.remove('open');
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s || '';
+      return div.innerHTML;
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes == null || bytes === 0) return '-';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      let i = 0;
+      let size = bytes;
+      while (size >= 1024 && i < units.length - 1) {
+        size /= 1024;
+        i++;
+      }
+      return size.toFixed(1) + ' ' + units[i];
+    }
+
+    function formatDate(isoString) {
+      if (!isoString) return '-';
+      const d = new Date(isoString);
+      return d.toLocaleString('zh-CN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).replace(/\//g, '-');
+    }
+
+    function isImageFile(path) {
+      if (!path) return false;
+      const ext = path.toLowerCase().split('.').pop();
+      return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(ext);
+    }
+
+    let material = null;
+    let isFavorited = false;
+
+    async function checkFavorited() {
+      if (!getToken() || !material) return false;
+      try {
+        const r = await fetch(API_BASE + '/api/materials/favorites', {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        if (!r.ok) return false;
+        const list = await r.json();
+        return list.some(m => m.id === material.id);
+      } catch (_) { return false; }
+    }
+
+    async function fetchMaterial() {
+      const mid = getMaterialId();
+      if (!mid) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('error-state').classList.remove('hidden');
+        document.getElementById('error-state').textContent = '缺少资料 ID';
+        return;
+      }
+
+      if (!getToken()) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('error-state').classList.remove('hidden');
+        document.getElementById('error-state').innerHTML = '请先 <a href="/static/login.html?next=' + encodeURIComponent(location.href) + '" style="color:var(--accent)">登录</a>';
+        return;
+      }
+
+      try {
+        const r = await fetch(API_BASE + '/api/materials/' + mid, {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        if (!r.ok) {
+          if (r.status === 404) throw new Error('资料不存在或无权查看');
+          throw new Error('加载失败');
+        }
+        material = await r.json();
+        isFavorited = await checkFavorited();
+        renderDetail();
+      } catch (err) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('error-state').classList.remove('hidden');
+        document.getElementById('error-state').textContent = err.message || '加载失败';
+      }
+    }
+
+    function renderDetail() {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('error-state').classList.add('hidden');
+
+      const card = document.getElementById('detail-card');
+      const m = material;
+      const typeLabel = m.type === 'link' ? '链接' : '文件';
+      const visLabel = m.visibility === 'public' ? '公开' : '私有';
+      const sourceLabel = m.source === 'admin' ? '管理员上传' : '用户上传';
+      const isOwner = window._currentUserId && m.owner_id === window._currentUserId;
+
+      const createdLabel = formatDate(m.created_at);
+      const fileSizeLabel = (m.type === 'file') ? ((m.file_size != null && m.file_size > 0) ? formatFileSize(m.file_size) : '-') : '-';
+      const ownerLabel = m.owner_name ? escapeHtml(m.owner_name) : '-';
+
+      let previewBtn = '';
+      if (m.type === 'file' && m.file_path) {
+        const previewText = isImageFile(m.file_path) ? '预览图片' : '预览 PDF';
+        previewBtn = '<button type="button" class="btn btn-primary" id="preview-btn">' + previewText + '</button>';
+      }
+
+      let openBtn = '';
+      if (m.type === 'link' && m.url) {
+        openBtn = '<a href="' + escapeHtml(m.url) + '" target="_blank" rel="noopener" class="btn btn-primary">打开链接</a>';
+      } else if (m.type === 'file' && m.file_path) {
+        openBtn = '<a href="/static/' + escapeHtml(m.file_path) + '" target="_blank" rel="noopener" class="btn btn-primary">下载文件</a>';
+      }
+
+      const shareBtn = '<button type="button" class="btn btn-secondary" id="share-btn">分享</button>';
+      let favBtn = '<button type="button" class="btn btn-secondary favorite-btn' + (isFavorited ? ' favorited' : '') + '" id="fav-btn" title="' + (isFavorited ? '取消收藏' : '加入收藏') + '">' +
+        (isFavorited ? '★ 已收藏' : '☆ 加入收藏') + '</button>';
+
+      let editBtn = '';
+      let deleteBtn = '';
+      if (isOwner) {
+        editBtn = '<button type="button" class="btn btn-secondary" id="edit-btn">编辑</button>';
+        deleteBtn = '<button type="button" class="btn btn-danger" id="delete-btn">删除</button>';
+      }
+
+      const opsHtml = [previewBtn, openBtn, shareBtn, favBtn, editBtn, deleteBtn].filter(Boolean).join('');
+      card.innerHTML =
+        '<div class="detail-header">' +
+          '<h1 class="detail-title">' + escapeHtml(m.title) + '</h1>' +
+          '<div class="detail-actions">' + favBtn + (isOwner ? editBtn + deleteBtn : '') + '</div>' +
+        '</div>' +
+        '<div class="detail-meta">' +
+          '<span>' + typeLabel + '</span>' +
+          '<span>' + visLabel + '</span>' +
+          '<span>' + sourceLabel + '</span>' +
+          '<span id="meta-created">上传时间 ' + createdLabel + '</span>' +
+          '<span id="meta-filesize">文件大小 ' + fileSizeLabel + '</span>' +
+          '<span id="meta-owner">上传者 ' + ownerLabel + '</span>' +
+        '</div>' +
+        '<div class="detail-desc">' + escapeHtml(m.description || '暂无描述') + '</div>' +
+        '<div class="detail-ops">' + opsHtml + '</div>';
+
+      card.classList.remove('hidden');
+
+      document.getElementById('fav-btn')?.addEventListener('click', toggleFavorite);
+      document.getElementById('edit-btn')?.addEventListener('click', openEditModal);
+      document.getElementById('delete-btn')?.addEventListener('click', openDeleteModal);
+      document.getElementById('share-btn')?.addEventListener('click', copyShareLink);
+      document.getElementById('preview-btn')?.addEventListener('click', openPreview);
+    }
+
+    function openPreview() {
+      if (!material || material.type !== 'file' || !material.file_path) return;
+      window.open('/static/' + material.file_path, '_blank');
+    }
+
+    async function copyShareLink() {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast('链接已复制');
+      } catch (_) {
+        showToast('复制失败');
+      }
+    }
+
+    function openDeleteModal() {
+      if (!material) return;
+      document.getElementById('delete-confirm-text').textContent =
+        '确定要删除「' + material.title + '」吗？删除后将无法恢复，收藏该资料的用户也将无法访问。';
+      document.getElementById('delete-modal').classList.add('open');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('delete-modal').classList.remove('open');
+    }
+
+    async function confirmDelete() {
+      if (!material) return;
+      try {
+        const r = await fetch(API_BASE + '/api/materials/' + material.id, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        if (!r.ok) throw new Error('删除失败');
+        closeDeleteModal();
+        showToast('已删除');
+        setTimeout(function() { history.back(); }, 500);
+      } catch (e) {
+        showToast(e.message || '删除失败');
+      }
+    }
+
+    async function toggleFavorite() {
+      if (!getToken() || !material) return;
+      const btn = document.getElementById('fav-btn');
+      btn.disabled = true;
+      try {
+        if (isFavorited) {
+          const r = await fetch(API_BASE + '/api/materials/favorites/' + material.id, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + getToken() }
+          });
+          if (!r.ok) throw new Error('取消收藏失败');
+          isFavorited = false;
+          btn.textContent = '☆ 加入收藏';
+          btn.classList.remove('favorited');
+          btn.title = '加入收藏';
+          showToast('已取消收藏');
+        } else {
+          const r = await fetch(API_BASE + '/api/materials/favorites', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + getToken(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ material_id: material.id })
+          });
+          if (!r.ok) throw new Error('收藏失败');
+          isFavorited = true;
+          btn.textContent = '★ 已收藏';
+          btn.classList.add('favorited');
+          btn.title = '取消收藏';
+          showToast('已加入收藏');
+        }
+      } catch (err) {
+        showToast(err.message || '操作失败');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openEditModal() {
+      if (!material) return;
+      document.getElementById('edit-title').value = material.title;
+      document.getElementById('edit-desc').value = material.description || '';
+      document.getElementById('edit-url').value = material.url || '';
+      document.getElementById('edit-visibility').value = material.visibility || 'private';
+      document.getElementById('edit-url-group').style.display = material.type === 'link' ? 'block' : 'none';
+      document.getElementById('edit-error').classList.add('hidden');
+      document.getElementById('edit-modal').classList.add('open');
+    }
+
+    document.getElementById('edit-modal-close').addEventListener('click', () => {
+      document.getElementById('edit-modal').classList.remove('open');
+    });
+
+    document.getElementById('edit-cancel').addEventListener('click', () => {
+      document.getElementById('edit-modal').classList.remove('open');
+    });
+
+    document.getElementById('edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('edit-error');
+      errEl.classList.add('hidden');
+
+      const title = document.getElementById('edit-title').value.trim();
+      const desc = document.getElementById('edit-desc').value.trim();
+      const url = document.getElementById('edit-url').value.trim();
+      const visibility = document.getElementById('edit-visibility').value;
+
+      if (!title) {
+        errEl.textContent = '请填写标题';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const body = { title, description: desc || null, visibility };
+      if (material.type === 'link') body.url = url || null;
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+
+      try {
+        const r = await fetch(API_BASE + '/api/materials/' + material.id, {
+          method: 'PATCH',
+          headers: { 'Authorization': 'Bearer ' + getToken(), 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.detail || '更新失败');
+        material = data;
+        document.getElementById('edit-modal').classList.remove('open');
+        showToast('已更新');
+        renderDetail();
+      } catch (err) {
+        errEl.textContent = err.message || '更新失败';
+        errEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('delete-modal-close')?.addEventListener('click', closeDeleteModal);
+    document.getElementById('delete-cancel')?.addEventListener('click', closeDeleteModal);
+    document.getElementById('delete-confirm')?.addEventListener('click', confirmDelete);
+    document.getElementById('delete-modal')?.addEventListener('click', function(e) {
+      if (e.target.id === 'delete-modal') closeDeleteModal();
+    });
+
+    document.getElementById('login-link').href = '/static/login.html?next=' + encodeURIComponent(location.href);
+    setupAuth();
+    fetchMaterial();
+  </script>
+</body>
+</html>

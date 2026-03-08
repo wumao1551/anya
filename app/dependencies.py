@@ -29,13 +29,14 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token",
         )
-    username = payload.get("sub")
-    if not username:
+    sub = payload.get("sub")
+    if not sub:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid token",
         )
-    result = await db.execute(select(User).where(User.username == username))
+    # sub is email (account primary identifier per register-design)
+    result = await db.execute(select(User).where(User.email == sub))
     user = result.scalar_one_or_none()
     if user is None:
         raise HTTPException(

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>打卡记录 - 高数学习 AI 平台</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --bg-card: rgba(30, 41, 59, 0.95);
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --danger: #ef4444;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-light: rgba(148, 163, 184, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+    }
+
+    /* 浅色模式变量覆盖 */
+    [data-theme="light"] {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-tertiary: #e2e8f0;
+      --bg-card: rgba(248, 250, 252, 0.95);
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --border: rgba(100, 116, 139, 0.2);
+      --border-light: rgba(100, 116, 139, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+    }
+    body[data-theme="light"] { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #ffffff 100%); }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    body[data-theme="light"] .header { background: rgba(255, 255, 255, 0.95); }
+
+    .theme-toggle {
+      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: var(--radius-full);
+      background: transparent; border: none;
+      color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+    }
+    .theme-toggle:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+    .theme-toggle svg { transition: opacity 0.3s; }
+    [data-theme="light"] .theme-icon-sun { display: block; }
+    [data-theme="light"] .theme-icon-moon { display: none; }
+    [data-theme="dark"] .theme-icon-sun { display: none; }
+    [data-theme="dark"] .theme-icon-moon { display: block; }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent), var(--success));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .brand-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+
+    .main-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    @media (min-width: 1024px) {
+      .main-nav { display: flex; }
+    }
+
+    .nav-link {
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+    .nav-link.active { color: var(--accent); background: var(--accent-soft); }
+
+    .user-area { display: flex; align-items: center; gap: 12px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--accent-hover), #3b82f6);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: var(--bg-secondary); border-color: var(--text-muted); }
+
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    .user-dropdown { position: relative; }
+
+    .user-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .user-trigger:hover { background: var(--bg-tertiary); }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      overflow: hidden;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .user-name { font-size: 14px; color: var(--text-primary); }
+
+    .dropdown-arrow { font-size: 10px; color: var(--text-muted); transition: transform 0.2s; }
+    .user-dropdown.open .dropdown-arrow { transform: rotate(180deg); }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 180px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.2s;
+    }
+
+    .user-dropdown.open .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .dropdown-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    /* Main */
+    .main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+    .page-title { font-size: 24px; font-weight: 600; margin-bottom: 24px; }
+
+    /* Stats Area */
+    .stats-area {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-area { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .stats-area { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .stat-card.highlight .stat-value { color: var(--success); }
+
+    /* Calendar Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .card-title { font-size: 16px; font-weight: 600; }
+
+    .card-body { padding: 20px; }
+
+    /* Calendar */
+    .calendar { user-select: none; }
+
+    .calendar-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .calendar-nav-btn {
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .calendar-nav-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .calendar-month { font-size: 18px; font-weight: 600; }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar-weekday {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 10px 4px;
+      font-weight: 500;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--text-secondary);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      gap: 2px;
+    }
+
+    .calendar-day:hover { background: var(--bg-tertiary); }
+
+    .calendar-day.other-month {
+      color: var(--text-muted);
+      opacity: 0.4;
+    }
+
+    .calendar-day.today {
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .calendar-day.checked {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .calendar-day.checked.today {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .calendar-day.selected {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .calendar-day .day-num { font-weight: 500; }
+
+    .calendar-day .check-icon {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    /* Loading / Error */
+    .loading-state, .error-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+
+    .error-state { color: var(--danger); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="header">
+    <div class="header-inner">
+      <a href="/static/index.html" class="brand">
+        <div class="brand-icon">∫</div>
+        <span class="brand-title">高数学习 AI 平台</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="/static/index.html" class="nav-link">首页</a>
+        <a href="/static/plans.html" class="nav-link">计划</a>
+        <a href="/static/checkins.html" class="nav-link active">打卡</a>
+        <a href="/static/search.html" class="nav-link">拍照搜题</a>
+        <a href="/static/homework.html" class="nav-link">批改作业</a>
+        <a href="/static/materials.html" class="nav-link">资料</a>
+        <a href="/static/wrong-questions.html" class="nav-link">错题集</a>
+        <a href="/static/favorites.html" class="nav-link">收藏</a>
+      </nav>
+
+      <div class="user-area">
+        <button class="theme-toggle" id="theme-toggle" aria-label="切换主题">
+          <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <div id="auth-buttons">
+          <a href="/static/login.html?next=/static/checkins.html" class="btn btn-primary btn-sm">登录</a>
+          <a href="/static/register.html" class="btn btn-secondary btn-sm">注册</a>
+        </div>
+
+        <div id="user-dropdown" class="user-dropdown hidden">
+          <div class="user-trigger" id="user-trigger">
+            <div class="user-avatar" id="user-avatar">U</div>
+            <span class="user-name" id="user-name">用户</span>
+            <span class="dropdown-arrow">▼</span>
+          </div>
+          <div class="dropdown-menu">
+            <a href="/static/account.html" class="dropdown-item"><span>👤</span> 个人中心</a>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item" id="logout-btn"><span>🚪</span> 退出登录</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <h1 class="page-title">打卡记录</h1>
+
+    <div id="content-area">
+      <div id="loading-state" class="loading-state">加载中…</div>
+
+      <div id="error-state" class="error-state hidden">
+        <p id="error-message"></p>
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="/static/login.html?next=/static/checkins.html" class="btn btn-primary btn-sm">请先登录</a>
+        </p>
+      </div>
+
+      <div id="main-content" class="hidden">
+        <!-- Stats -->
+        <div class="stats-area">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-current">0</div>
+            <div class="stat-label">当前连续打卡天数</div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-value" id="stat-longest">0</div>
+            <div class="stat-label">历史最长连续打卡天数</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-last7">0</div>
+            <div class="stat-label">最近 7 天打卡天数</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">累计打卡总天数</div>
+          </div>
+        </div>
+
+        <!-- Calendar -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">月历视图</h2>
+          </div>
+          <div class="card-body">
+            <div class="calendar">
+              <div class="calendar-nav">
+                <button class="calendar-nav-btn" id="prev-month" type="button">◀ 上月</button>
+                <span class="calendar-month" id="calendar-month"></span>
+                <button class="calendar-nav-btn" id="next-month" type="button">下月 ▶</button>
+              </div>
+              <div class="calendar-grid" id="calendar-grid">
+                <div class="calendar-weekday">日</div>
+                <div class="calendar-weekday">一</div>
+                <div class="calendar-weekday">二</div>
+                <div class="calendar-weekday">三</div>
+                <div class="calendar-weekday">四</div>
+                <div class="calendar-weekday">五</div>
+                <div class="calendar-weekday">六</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = '';
+    const TOKEN_KEY = 'gaoshu_token';
+    const SESSION_TOKEN_KEY = 'gaoshu_session_token';
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+    }
+
+    function authHeaders(extra = {}) {
+      const h = { ...extra };
+      const token = getToken();
+      if (token) h['Authorization'] = 'Bearer ' + token;
+      return h;
+    }
+
+    function initTheme() { loadUserTheme(); }
+    async function loadUserTheme() {
+      try {
+        const res = await fetch(API_BASE + '/api/account/preferences/theme', { headers: authHeaders() });
+        if (res.ok) { const data = await res.json(); applyTheme(data.theme || 'light'); }
+        else { applyTheme(localStorage.getItem('theme') || 'light'); }
+      } catch (e) { applyTheme(localStorage.getItem('theme') || 'light'); }
+    }
+    function applyTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    }
+    function toggleTheme() {
+      const t = document.body.getAttribute('data-theme') || 'light';
+      applyTheme(t === 'light' ? 'dark' : 'light');
+      saveUserTheme(t === 'light' ? 'dark' : 'light');
+    }
+    async function saveUserTheme(theme) {
+      try {
+        await fetch(API_BASE + '/api/account/preferences/theme', {
+          method: 'PUT',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ theme })
+        });
+      } catch (e) { console.error('Failed to save theme:', e); }
+    }
+
+    function setupAuth() {
+      const token = getToken();
+      const authButtons = document.getElementById('auth-buttons');
+      const userDropdown = document.getElementById('user-dropdown');
+
+      if (token) {
+        authButtons.classList.add('hidden');
+        userDropdown.classList.remove('hidden');
+
+        fetch(API_BASE + '/api/auth/me', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        })
+          .then(r => {
+            if (r.ok) return r.json();
+            throw new Error('Unauthorized');
+          })
+          .then(user => {
+            const avatar = document.getElementById('user-avatar');
+            const nameEl = document.getElementById('user-name');
+            nameEl.textContent = user.username || '用户';
+            const initial = (user.username || 'U').charAt(0).toUpperCase();
+            avatar.textContent = '';
+            avatar.querySelectorAll('img').forEach(i => i.remove());
+            if (user.avatar_url) {
+              const img = document.createElement('img');
+              img.src = user.avatar_url;
+              img.alt = '';
+              img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
+              img.onerror = function() { this.remove(); avatar.textContent = initial; };
+              avatar.appendChild(img);
+            } else {
+              avatar.textContent = initial;
+            }
+          })
+          .catch(() => {
+            localStorage.removeItem(TOKEN_KEY);
+            sessionStorage.removeItem(SESSION_TOKEN_KEY);
+            authButtons.classList.remove('hidden');
+            userDropdown.classList.add('hidden');
+          });
+      } else {
+        authButtons.classList.remove('hidden');
+        userDropdown.classList.add('hidden');
+      }
+
+      document.getElementById('user-trigger')?.addEventListener('click', () => {
+        userDropdown.classList.toggle('open');
+      });
+
+      document.getElementById('logout-btn')?.addEventListener('click', () => {
+        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+        window.location.reload();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!userDropdown.contains(e.target)) {
+          userDropdown.classList.remove('open');
+        }
+      });
+    }
+
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth() + 1;
+    let daysData = [];
+    let statsData = null;
+    let selectedDate = null;
+
+    function monthStr() {
+      return currentYear + '-' + String(currentMonth).padStart(2, '0');
+    }
+
+    function fetchStats() {
+      const token = getToken();
+      if (!token) {
+        showError('请先登录后查看打卡记录');
+        return;
+      }
+
+      document.getElementById('loading-state').classList.remove('hidden');
+      document.getElementById('error-state').classList.add('hidden');
+      document.getElementById('main-content').classList.add('hidden');
+
+      fetch(API_BASE + '/api/checkins/stats?month=' + monthStr(), {
+        headers: { 'Authorization': 'Bearer ' + token }
+      })
+        .then(r => {
+          if (!r.ok) {
+            if (r.status === 401) throw new Error('请先登录');
+            throw new Error('加载失败：' + r.status);
+          }
+          return r.json();
+        })
+        .then(data => {
+          daysData = data.days || [];
+          statsData = data.stats || {};
+          renderStats();
+          renderCalendar();
+          document.getElementById('loading-state').classList.add('hidden');
+          document.getElementById('main-content').classList.remove('hidden');
+        })
+        .catch(err => {
+          document.getElementById('loading-state').classList.add('hidden');
+          showError(err.message || '加载失败，请稍后重试');
+        });
+    }
+
+    function showError(msg) {
+      document.getElementById('error-message').textContent = msg;
+      document.getElementById('error-state').classList.remove('hidden');
+      document.getElementById('main-content').classList.add('hidden');
+    }
+
+    function renderStats() {
+      if (!statsData) return;
+      document.getElementById('stat-current').textContent = statsData.current_streak ?? 0;
+      document.getElementById('stat-longest').textContent = statsData.longest_streak ?? 0;
+      document.getElementById('stat-last7').textContent = statsData.last_7_days_checked ?? 0;
+      document.getElementById('stat-total').textContent = statsData.total_checked_days ?? 0;
+    }
+
+    function getDayChecked(dateStr) {
+      const d = daysData.find(x => x.date === dateStr);
+      return d ? d.checked : false;
+    }
+
+    function renderCalendar() {
+      document.getElementById('calendar-month').textContent =
+        currentYear + ' 年 ' + currentMonth + ' 月';
+
+      const grid = document.getElementById('calendar-grid');
+      const dayCells = grid.querySelectorAll('.calendar-day');
+      dayCells.forEach(c => c.remove());
+
+      const firstDay = new Date(currentYear, currentMonth - 1, 1);
+      const lastDay = new Date(currentYear, currentMonth, 0);
+      const startWeekday = firstDay.getDay();
+      const daysInMonth = lastDay.getDate();
+
+      const today = new Date();
+      const todayStr =
+        today.getFullYear() + '-' +
+        String(today.getMonth() + 1).padStart(2, '0') + '-' +
+        String(today.getDate()).padStart(2, '0');
+
+      let dayNum = 1;
+      const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+
+      for (let i = 0; i < totalCells; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'calendar-day';
+
+        if (i < startWeekday) {
+          const prevMonth = currentMonth === 1 ? 12 : currentMonth - 1;
+          const prevYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+          const prevLast = new Date(prevYear, prevMonth, 0).getDate();
+          const d = prevLast - startWeekday + i + 1;
+          cell.classList.add('other-month');
+          cell.innerHTML = '<span class="day-num">' + d + '</span>';
+        } else if (dayNum <= daysInMonth) {
+          const dateStr =
+            currentYear + '-' +
+            String(currentMonth).padStart(2, '0') + '-' +
+            String(dayNum).padStart(2, '0');
+          const checked = getDayChecked(dateStr);
+          const isToday = dateStr === todayStr;
+
+          if (isToday) cell.classList.add('today');
+          if (checked) cell.classList.add('checked');
+          if (selectedDate === dateStr) cell.classList.add('selected');
+
+          let html = '<span class="day-num">' + dayNum + '</span>';
+          if (checked) html += '<span class="check-icon">✓</span>';
+          cell.innerHTML = html;
+
+          cell.dataset.date = dateStr;
+          cell.addEventListener('click', () => {
+            selectedDate = selectedDate === dateStr ? null : dateStr;
+            renderCalendar();
+          });
+
+          dayNum++;
+        } else {
+          const d = dayNum - daysInMonth;
+          cell.classList.add('other-month');
+          cell.innerHTML = '<span class="day-num">' + d + '</span>';
+          dayNum++;
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    document.getElementById('prev-month').addEventListener('click', () => {
+      if (currentMonth === 1) {
+        currentMonth = 12;
+        currentYear--;
+      } else {
+        currentMonth--;
+      }
+      fetchStats();
+    });
+
+    document.getElementById('next-month').addEventListener('click', () => {
+      if (currentMonth === 12) {
+        currentMonth = 1;
+        currentYear++;
+      } else {
+        currentMonth++;
+      }
+      fetchStats();
+    });
+
+    initTheme();
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+    setupAuth();
+    if (getToken()) {
+      fetchStats();
+    } else {
+      document.getElementById('loading-state').classList.add('hidden');
+      showError('请先登录后查看打卡记录');
+    }
+  </script>
+</body>
+</html>

@@ -37,7 +37,7 @@ async def test_chat_for_user_uses_default_provider_and_decrypted_key(async_engin
             await conn.run_sync(Base.metadata.create_all)
 
         async with async_session_maker() as db:
-            user = User(username="u", hashed_password="x", is_admin=False, default_provider="glm")
+            user = User(username="u", email="u@test.example", hashed_password="x", is_admin=False, default_provider="glm")
             db.add(user)
             await db.commit()
             await db.refresh(user)
@@ -62,7 +62,7 @@ async def test_chat_for_user_missing_key_returns_400(async_engine, async_session
             await conn.run_sync(Base.metadata.create_all)
 
         async with async_session_maker() as db:
-            user = User(username="u2", hashed_password="x", is_admin=False, default_provider="glm")
+            user = User(username="u2", email="u2@test.example", hashed_password="x", is_admin=False, default_provider="glm")
             db.add(user)
             await db.commit()
             await db.refresh(user)

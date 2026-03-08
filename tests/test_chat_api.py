@@ -58,7 +58,7 @@ async def client(async_engine, async_session_maker):
 async def _register_and_token(client: AsyncClient, username: str = "u1") -> str:
     r = await client.post(
         "/api/auth/register",
-        json={"username": username, "password": "pass"},
+        json={"username": username, "email": f"{username}@example.com", "password": "pass12345"},
     )
     assert r.status_code == 200
     return r.json()["access_token"]

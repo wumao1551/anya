@@ -57,7 +57,7 @@ async def client(async_engine, async_session_maker):
 async def _register_and_token(client: AsyncClient, username: str = "u1") -> str:
     r = await client.post(
         "/api/auth/register",
-        json={"username": username, "password": "pass"},
+        json={"username": username, "email": f"{username}@example.com", "password": "pass12345"},
     )
     assert r.status_code == 200
     return r.json()["access_token"]
@@ -74,25 +74,27 @@ async def test_settings_llm_read_write_default_provider_and_credentials(client: 
     with patch.object(config.settings, "credentials_encryption_key", "test-key"):
         token = await _register_and_token(client, "settings_user")
 
-        # Initially: default_provider may be null and has_key false
+        # Initially: per-capability default_provider may be null and has_key false
         r = await client.get(
             "/api/settings/llm",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert r.status_code == 200
         body = r.json()
-        assert "default_provider" in body
-        assert "providers" in body
-        assert isinstance(body["providers"], list)
+        for cap in ("text", "vision", "general"):
+            assert cap in body
+            assert "default_provider" in body[cap]
+            assert "providers" in body[cap]
+            assert isinstance(body[cap]["providers"], list)
 
-        # Set default provider
+        # Set default provider for text capability
         r2 = await client.put(
             "/api/settings/llm/default",
-            json={"provider": "glm"},
+            json={"text": "glm"},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert r2.status_code == 200
-        assert r2.json()["default_provider"] == "glm"
+        assert r2.json()["text"] == "glm"
 
         # Save credential; should NOT return plaintext api_key
         r3 = await client.put(
@@ -106,16 +108,35 @@ async def test_settings_llm_read_write_default_provider_and_credentials(client: 
         assert data["has_key"] is True
         assert "api_key" not in data
 
-        # Read settings: provider has_key true
+        # Read settings: provider has_key true; text default is glm
         r4 = await client.get(
             "/api/settings/llm",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert r4.status_code == 200
         body2 = r4.json()
-        assert body2["default_provider"] == "glm"
-        glm_status = [p for p in body2["providers"] if p["provider"] == "glm"][0]
+        assert body2["text"]["default_provider"] == "glm"
+        glm_status = [p for p in body2["text"]["providers"] if p["provider"] == "glm"][0]
         assert glm_status["has_key"] is True
+
+        # PUT config (base_url, model_name per capability)
+        r_config = await client.put(
+            "/api/settings/llm/config",
+            json={
+                "capability_type": "text",
+                "provider": "glm",
+                "base_url": None,
+                "model_name": "glm-4-flash",
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert r_config.status_code == 200
+        r_get = await client.get(
+            "/api/settings/llm",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        glm_text = [p for p in r_get.json()["text"]["providers"] if p["provider"] == "glm"][0]
+        assert glm_text["model_name"] == "glm-4-flash"
 
         # Delete credential
         r5 = await client.delete(

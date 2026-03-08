@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高数学习 AI 平台</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --bg-card: rgba(30, 41, 59, 0.95);
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --warning: #f59e0b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-light: rgba(148, 163, 184, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+    }
+
+    /* 浅色模式变量覆盖 */
+    [data-theme="light"] {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-tertiary: #e2e8f0;
+      --bg-card: rgba(248, 250, 252, 0.95);
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --border: rgba(100, 116, 139, 0.2);
+      --border-light: rgba(100, 116, 139, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    body[data-theme="light"] {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #ffffff 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Header / Navigation */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    body[data-theme="light"] .header {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .theme-toggle svg { transition: opacity 0.3s; }
+
+    [data-theme="light"] .theme-icon-sun { display: block; }
+    [data-theme="light"] .theme-icon-moon { display: none; }
+    [data-theme="dark"] .theme-icon-sun { display: none; }
+    [data-theme="dark"] .theme-icon-moon { display: block; }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent), var(--success));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .brand-tagline {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .brand-tagline {
+        display: block;
+      }
+    }
+
+    /* Main Nav */
+    .main-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    @media (min-width: 1024px) {
+      .main-nav {
+        display: flex;
+      }
+    }
+
+    .nav-link {
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: var(--bg-tertiary);
+    }
+
+    .nav-link.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* User Area */
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-hover), #3b82f6);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-secondary);
+      border-color: var(--text-muted);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    /* User Dropdown */
+    .user-dropdown {
+      position: relative;
+    }
+
+    .user-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .user-trigger:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      overflow: hidden;
+    }
+
+    .user-name {
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .dropdown-arrow {
+      font-size: 10px;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+
+    .user-dropdown.open .dropdown-arrow {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 180px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.2s;
+    }
+
+    .user-dropdown.open .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .dropdown-item:first-child {
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .dropdown-item:last-child {
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    /* Mobile Nav Toggle */
+    .mobile-nav-toggle {
+      display: flex;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-nav-toggle {
+        display: none;
+      }
+    }
+
+    /* Mobile Nav Menu */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: var(--bg-primary);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      z-index: 99;
+    }
+
+    .mobile-nav.open {
+      display: block;
+    }
+
+    .mobile-nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-nav-link {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .mobile-nav-link:hover,
+    .mobile-nav-link.active {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    /* Main Content */
+    .main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Dashboard Grid */
+    .dashboard {
+      display: grid;
+      gap: 24px;
+    }
+
+    @media (min-width: 1024px) {
+      .dashboard {
+        grid-template-columns: 2fr 1fr;
+        grid-template-rows: auto auto;
+      }
+
+      .chat-card {
+        grid-row: span 2;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* Chat Card */
+    .chat-card .card-body {
+      display: flex;
+      flex-direction: column;
+      height: 500px;
+    }
+
+    @media (min-width: 1024px) {
+      .chat-card .card-body {
+        height: 560px;
+      }
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .chat-empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .chat-message {
+      display: flex;
+      gap: 12px;
+      max-width: 85%;
+    }
+
+    .chat-message.user {
+      flex-direction: row-reverse;
+      margin-left: auto;
+    }
+
+    .message-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .chat-message.assistant .message-avatar {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .chat-message.user .message-avatar {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .message-content {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .chat-message.assistant .message-content {
+      background: var(--bg-tertiary);
+      border-top-left-radius: 4px;
+    }
+
+    .chat-message.user .message-content {
+      background: var(--accent);
+      color: white;
+      border-top-right-radius: 4px;
+    }
+
+    .message-loading {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px;
+    }
+
+    .message-loading span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+
+    .message-loading span:nth-child(1) { animation-delay: -0.32s; }
+    .message-loading span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    .chat-input-area {
+      display: flex;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .chat-input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    .chat-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 14px;
+      resize: none;
+      min-height: 48px;
+      max-height: 120px;
+      line-height: 1.5;
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .chat-input-hint {
+      position: absolute;
+      bottom: -20px;
+      left: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .chat-input-hint.error {
+      color: var(--danger);
+    }
+
+    .chat-send-btn {
+      align-self: flex-end;
+    }
+
+    .chat-link-hint {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--accent-soft);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .chat-link-hint a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .chat-link-hint.show {
+      display: block;
+    }
+
+    /* Plan Card */
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-primary);
+      border-radius: var(--radius-sm);
+      transition: background 0.15s;
+    }
+
+    .task-item:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .task-checkbox {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .task-checkbox:hover {
+      border-color: var(--accent);
+    }
+
+    .task-checkbox.checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .task-checkbox.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .task-content {
+      flex: 1;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .task-item.done .task-content {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .tasks-empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .tasks-progress {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--bg-primary);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--success), var(--accent));
+      border-radius: var(--radius-full);
+      transition: width 0.3s ease;
+    }
+
+    /* Checkin Card */
+    .checkin-status {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .checkin-today {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .checkin-today.checked {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .checkin-today.unchecked {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .checkin-streak {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .checkin-streak strong {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    /* Mini Calendar */
+    .mini-calendar {
+      margin-bottom: 16px;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .calendar-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .calendar-weekday {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 4px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      position: relative;
+    }
+
+    .calendar-day.other-month {
+      color: var(--text-muted);
+      opacity: 0.5;
+    }
+
+    .calendar-day.today {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .calendar-day.checked::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* Function Entry Cards */
+    .function-entries {
+      margin-top: 24px;
+    }
+
+    .entries-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .entries-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .entry-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .entry-card:hover {
+      background: var(--bg-secondary);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .entry-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .entry-name {
+      font-size: 13px;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    /* Auth Forms (Login/Register modals are separate pages, but we show login prompt) */
+    .login-prompt {
+      display: none;
+      padding: 16px;
+      background: var(--warning);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(239, 68, 68, 0.1));
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .login-prompt a {
+      color: var(--warning);
+      font-weight: 500;
+    }
+
+    .login-prompt.show {
+      display: block;
+    }
+
+    /* Hidden utility */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-tertiary);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <!-- Header / Navigation -->
+  <header class="header">
+    <div class="header-inner">
+      <!-- Brand -->
+      <a href="/static/index.html" class="brand">
+        <div class="brand-icon">∫</div>
+        <div class="brand-text">
+          <span class="brand-title">高数学习 AI 平台</span>
+          <span class="brand-tagline">提问、刷题、批改、计划与复盘的一站式助手</span>
+        </div>
+      </a>
+
+      <!-- Main Navigation (Desktop) -->
+      <nav class="main-nav">
+        <a href="/static/index.html" class="nav-link active">首页</a>
+        <a href="/static/plans.html" class="nav-link">计划</a>
+        <a href="/static/search.html" class="nav-link">拍照搜题</a>
+        <a href="/static/homework.html" class="nav-link">批改作业</a>
+        <a href="/static/materials.html" class="nav-link">资料</a>
+        <a href="/static/wrong-questions.html" class="nav-link">错题集</a>
+        <a href="/static/favorites.html" class="nav-link">收藏</a>
+        <a href="/static/checkins.html" class="nav-link">打卡</a>
+        <a href="/static/admin-materials.html" class="nav-link hidden" id="nav-admin">管理</a>
+      </nav>
+
+      <!-- User Area -->
+      <div class="user-area">
+        <!-- Mobile Nav Toggle -->
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="菜单">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+          </svg>
+        </button>
+
+        <button class="theme-toggle" id="theme-toggle" aria-label="切换主题">
+          <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- Not Logged In -->
+        <div id="auth-buttons">
+          <a href="/static/login.html" class="btn btn-primary btn-sm">登录</a>
+          <a href="/static/register.html" class="btn btn-secondary btn-sm">注册</a>
+        </div>
+
+        <!-- Logged In -->
+        <div id="user-dropdown" class="user-dropdown hidden">
+          <div class="user-trigger" id="user-trigger">
+            <div class="user-avatar" id="user-avatar">U</div>
+            <span class="user-name" id="user-name">用户</span>
+            <span class="dropdown-arrow">▼</span>
+          </div>
+          <div class="dropdown-menu">
+            <a href="/static/account.html" class="dropdown-item">
+              <span>👤</span> 个人中心
+            </a>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item" id="logout-btn">
+              <span>🚪</span> 退出登录
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation -->
+  <nav class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-links">
+      <a href="/static/index.html" class="mobile-nav-link active">首页</a>
+      <a href="/static/plans.html" class="mobile-nav-link">计划</a>
+      <a href="/static/search.html" class="mobile-nav-link">拍照搜题</a>
+      <a href="/static/homework.html" class="mobile-nav-link">批改作业</a>
+      <a href="/static/materials.html" class="mobile-nav-link">资料</a>
+      <a href="/static/wrong-questions.html" class="mobile-nav-link">错题集</a>
+      <a href="/static/favorites.html" class="mobile-nav-link">收藏</a>
+      <a href="/static/checkins.html" class="mobile-nav-link">打卡</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main">
+    <div class="dashboard">
+      <!-- Chat Card (Largest, spans 2 rows on desktop) -->
+      <section class="card chat-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">高数 AI 聊天</h2>
+            <p class="card-subtitle">可以向我提任何高等数学相关问题</p>
+          </div>
+          <div class="card-actions">
+            <a href="/static/chat.html" class="btn btn-secondary btn-sm">进入完整聊天界面</a>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- Login Prompt -->
+          <div class="login-prompt" id="chat-login-prompt">
+            请先 <a href="/static/login.html" id="chat-login-link">登录</a> 后再提问
+          </div>
+
+          <!-- Chat Messages Area -->
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-empty" id="chat-empty">
+              还没有对话，输入问题开始和高数 AI 聊天吧
+            </div>
+          </div>
+
+          <!-- Chat Input Area -->
+          <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+              <textarea 
+                class="chat-input" 
+                id="chat-input"
+                placeholder="输入你的问题... (Enter 发送，Shift+Enter 换行)"
+                rows="1"
+              ></textarea>
+              <span class="chat-input-hint" id="chat-input-hint"></span>
+            </div>
+            <button class="btn btn-primary chat-send-btn" id="chat-send-btn">立即提问</button>
+          </div>
+
+          <!-- Link Hint (shown after successful chat) -->
+          <div class="chat-link-hint" id="chat-link-hint">
+            对话已记录，可在 <a href="/static/chat.html">聊天页</a> 继续追问
+          </div>
+        </div>
+      </section>
+
+      <!-- Plan Card -->
+      <section class="card plan-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">今日学习计划</h2>
+            <p class="card-subtitle" id="plan-date"></p>
+          </div>
+          <div class="card-actions">
+            <a href="/static/plans.html" class="btn btn-ghost btn-sm">管理计划</a>
+            <a href="/static/plans.html#ai-generate" class="btn btn-secondary btn-sm">AI 生成</a>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="tasks-list" id="tasks-list">
+            <div class="tasks-empty" id="tasks-empty">
+              今天还没有学习计划，<a href="/static/plans.html">去计划页创建一个吧</a>
+            </div>
+          </div>
+          <div class="tasks-progress" id="tasks-progress" style="display: none;">
+            <div class="progress-label">
+              <span>今日完成度</span>
+              <span id="progress-text">0 / 0</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Checkin Card -->
+      <section class="card checkin-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">打卡状态</h2>
+            <p class="card-subtitle">完成所有今日任务即视为打卡成功</p>
+          </div>
+          <div class="card-actions">
+            <a href="/static/checkins.html" class="btn btn-ghost btn-sm">查看打卡历史</a>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="checkin-status">
+            <div class="checkin-today unchecked" id="checkin-today">
+              <span id="checkin-icon">❌</span>
+              <span id="checkin-text">今日：未打卡</span>
+            </div>
+            <div class="checkin-streak">
+              已连续打卡 <strong id="streak-count">0</strong> 天
+            </div>
+          </div>
+
+          <!-- Mini Calendar -->
+          <div class="mini-calendar">
+            <div class="calendar-header">
+              <span class="calendar-title" id="calendar-title"></span>
+            </div>
+            <div class="calendar-grid" id="calendar-grid">
+              <!-- Weekday headers -->
+              <div class="calendar-weekday">日</div>
+              <div class="calendar-weekday">一</div>
+              <div class="calendar-weekday">二</div>
+              <div class="calendar-weekday">三</div>
+              <div class="calendar-weekday">四</div>
+              <div class="calendar-weekday">五</div>
+              <div class="calendar-weekday">六</div>
+              <!-- Days will be generated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Function Entry Cards -->
+    <div class="function-entries">
+      <h3 class="entries-title">快捷入口</h3>
+      <div class="entries-grid">
+        <a href="/static/search.html" class="entry-card">
+          <div class="entry-icon">📷</div>
+          <span class="entry-name">拍照搜题</span>
+        </a>
+        <a href="/static/homework.html" class="entry-card">
+          <div class="entry-icon">📝</div>
+          <span class="entry-name">批改作业</span>
+        </a>
+        <a href="/static/wrong-questions.html" class="entry-card">
+          <div class="entry-icon">❌</div>
+          <span class="entry-name">错题集</span>
+        </a>
+        <a href="/static/materials.html" class="entry-card">
+          <div class="entry-icon">📚</div>
+          <span class="entry-name">学习资料</span>
+        </a>
+        <a href="/static/favorites.html" class="entry-card">
+          <div class="entry-icon">⭐</div>
+          <span class="entry-name">收藏夹</span>
+        </a>
+        <a href="/static/chat.html" class="entry-card">
+          <div class="entry-icon">💬</div>
+          <span class="entry-name">聊天页面</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="js/render-markdown-math.js"></script>
+  <script>
+    // ==================== Constants & State ====================
+    const TOKEN_KEY = 'gaoshu_token';
+    const SESSION_TOKEN_KEY = 'gaoshu_session_token';
+    const MAX_CHAT_LENGTH = 2000;
+
+    let currentUser = null;
+    let chatSessionId = null;
+    let isStreaming = false;
+
+    // ==================== Utility Functions ====================
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+    }
+
+    function setToken(token, remember = true) {
+      if (token) {
+        if (remember) {
+          localStorage.setItem(TOKEN_KEY, token);
+        } else {
+          sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+        }
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      }
+    }
+
+    function authHeaders(extra = {}) {
+      const headers = { ...extra };
+      const token = getToken();
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      return headers;
+    }
+
+    function initTheme() { loadUserTheme(); }
+
+    async function loadUserTheme() {
+      try {
+        const res = await fetch('/api/account/preferences/theme', { headers: authHeaders() });
+        if (res.ok) {
+          const data = await res.json();
+          applyTheme(data.theme || 'light');
+        } else {
+          const savedTheme = localStorage.getItem('theme') || 'light';
+          applyTheme(savedTheme);
+        }
+      } catch (e) {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        applyTheme(savedTheme);
+      }
+    }
+
+    function applyTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.body.getAttribute('data-theme') || 'light';
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      applyTheme(newTheme);
+      saveUserTheme(newTheme);
+    }
+
+    async function saveUserTheme(theme) {
+      try {
+        await fetch('/api/account/preferences/theme', {
+          method: 'PUT',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ theme })
+        });
+      } catch (e) { console.error('Failed to save theme preference:', e); }
+    }
+
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayStr() {
+      return formatDate(new Date());
+    }
+
+    function getMonthStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    // ==================== Auth Functions ====================
+    async function checkAuth() {
+      const token = getToken();
+      if (!token) {
+        showLoggedOutState();
+        return null;
+      }
+
+      try {
+        const res = await fetch('/api/auth/me', {
+          headers: authHeaders()
+        });
+
+        if (!res.ok) {
+          setToken('');
+          showLoggedOutState();
+          return null;
+        }
+
+        const user = await res.json();
+        currentUser = user;
+        showLoggedInState(user);
+        return user;
+      } catch (e) {
+        console.error('Auth check failed:', e);
+        setToken('');
+        showLoggedOutState();
+        return null;
+      }
+    }
+
+    function showLoggedOutState() {
+      document.getElementById('auth-buttons').classList.remove('hidden');
+      document.getElementById('user-dropdown').classList.add('hidden');
+      document.getElementById('chat-login-prompt').classList.add('show');
+      document.getElementById('chat-send-btn').disabled = true;
+      document.getElementById('nav-admin')?.classList.add('hidden');
+    }
+
+    function showLoggedInState(user) {
+      document.getElementById('auth-buttons').classList.add('hidden');
+      document.getElementById('user-dropdown').classList.remove('hidden');
+      document.getElementById('chat-login-prompt').classList.remove('show');
+      document.getElementById('chat-send-btn').disabled = false;
+
+      const avatar = document.getElementById('user-avatar');
+      const name = document.getElementById('user-name');
+      name.textContent = user.username || '用户';
+      const initial = (user.username || 'U').charAt(0).toUpperCase();
+      avatar.textContent = '';
+      avatar.querySelectorAll('img').forEach(i => i.remove());
+      if (user.avatar_url) {
+        const img = document.createElement('img');
+        img.src = user.avatar_url;
+        img.alt = '';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
+        img.onerror = function() { this.remove(); avatar.textContent = initial; };
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = initial;
+      }
+
+      if (user.is_admin) {
+        document.getElementById('nav-admin')?.classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      setToken('');
+      currentUser = null;
+      showLoggedOutState();
+      clearChatMessages();
+      loadTodayTasks();
+      loadCheckinStats();
+    }
+
+    // ==================== Chat Functions ====================
+    function clearChatMessages() {
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = '<div class="chat-empty" id="chat-empty">还没有对话，输入问题开始和高数 AI 聊天吧</div>';
+      chatSessionId = null;
+      document.getElementById('chat-link-hint').classList.remove('show');
+    }
+
+    function addChatMessage(role, content, isLoading = false) {
+      const container = document.getElementById('chat-messages');
+      const emptyEl = document.getElementById('chat-empty');
+      if (emptyEl) emptyEl.remove();
+
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `chat-message ${role}`;
+      msgDiv.innerHTML = `
+        <div class="message-avatar">${role === 'user' ? '👤' : '🤖'}</div>
+        <div class="message-content ${isLoading ? 'message-loading' : ''}">
+          ${isLoading ? '<span></span><span></span><span></span>' : escapeHtml(content)}
+        </div>
+      `;
+
+      container.appendChild(msgDiv);
+      container.scrollTop = container.scrollHeight;
+
+      return msgDiv;
+    }
+
+    function updateLastAssistantMessage(content) {
+      const messages = document.querySelectorAll('.chat-message.assistant');
+      if (messages.length === 0) return;
+
+      const lastMsg = messages[messages.length - 1];
+      const contentEl = lastMsg.querySelector('.message-content');
+      contentEl.classList.remove('message-loading');
+      if (typeof renderMarkdownWithMath === 'function') {
+        renderMarkdownWithMath(contentEl, content || '');
+      } else {
+        contentEl.textContent = content;
+      }
+
+      const container = document.getElementById('chat-messages');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    async function sendChatMessage() {
+      if (!currentUser) {
+        window.location.href = '/static/login.html?next=' + encodeURIComponent(window.location.pathname);
+        return;
+      }
+
+      if (isStreaming) return;
+
+      const input = document.getElementById('chat-input');
+      const hint = document.getElementById('chat-input-hint');
+      const sendBtn = document.getElementById('chat-send-btn');
+      const message = input.value.trim();
+
+      hint.textContent = '';
+      hint.classList.remove('error');
+
+      if (!message) {
+        hint.textContent = '请输入要提问的内容';
+        hint.classList.add('error');
+        return;
+      }
+
+      if (message.length > MAX_CHAT_LENGTH) {
+        hint.textContent = `问题过长（${message.length}/${MAX_CHAT_LENGTH}），请适当拆分后再提问`;
+        hint.classList.add('error');
+        return;
+      }
+
+      addChatMessage('user', message);
+      addChatMessage('assistant', '', true);
+
+      input.value = '';
+      input.style.height = 'auto';
+      sendBtn.disabled = true;
+      isStreaming = true;
+
+      try {
+        const body = { message };
+        if (chatSessionId) {
+          body.session_id = chatSessionId;
+        }
+
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || '发送失败');
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let fullContent = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const data = line.slice(6);
+              if (data === '[DONE]') {
+                continue;
+              }
+
+              try {
+                const parsed = JSON.parse(data);
+                if (parsed.session_id) {
+                  chatSessionId = parsed.session_id;
+                }
+                const chunk = parsed.content ?? parsed.delta ?? '';
+                if (chunk) {
+                  fullContent += chunk;
+                  updateLastAssistantMessage(fullContent);
+                }
+              } catch (e) {
+                // Ignore parse errors for incomplete chunks
+              }
+            }
+          }
+        }
+
+        document.getElementById('chat-link-hint').classList.add('show');
+
+      } catch (e) {
+        console.error('Chat error:', e);
+        updateLastAssistantMessage(`发送失败: ${e.message}`);
+
+        if (e.message && e.message.includes('API key')) {
+          const hint = document.getElementById('chat-link-hint');
+          hint.innerHTML = '当前尚未配置可用的模型与 API Key，请先 <a href="/static/account.html#settings">前往设置</a> 完成配置。';
+          hint.classList.add('show');
+        }
+      } finally {
+        sendBtn.disabled = false;
+        isStreaming = false;
+      }
+    }
+
+    // ==================== Plan/Tasks Functions ====================
+    async function loadTodayTasks() {
+      const today = getTodayStr();
+      document.getElementById('plan-date').textContent = today;
+      const container = document.getElementById('tasks-list');
+
+      if (!currentUser) {
+        showEmptyTasks();
+        return;
+      }
+
+      container.innerHTML = '<div class="tasks-empty">加载中…</div>';
+      document.getElementById('tasks-progress').style.display = 'none';
+
+      try {
+        const res = await fetch(`/api/daily-tasks?date=${today}`, {
+          headers: authHeaders()
+        });
+
+        if (!res.ok) {
+          showEmptyTasks();
+          return;
+        }
+
+        const tasks = await res.json();
+        renderTasks(tasks);
+
+      } catch (e) {
+        console.error('Load tasks error:', e);
+        container.innerHTML = '<div class="tasks-empty">计划加载失败，<a href="javascript:loadTodayTasks()">重试</a></div>';
+      }
+    }
+
+    function showEmptyTasks() {
+      const container = document.getElementById('tasks-list');
+      container.innerHTML = `
+        <div class="tasks-empty">
+          今天还没有学习计划，<a href="/static/plans.html">去计划页创建一个吧</a>
+        </div>
+      `;
+      document.getElementById('tasks-progress').style.display = 'none';
+    }
+
+    function renderTasks(tasks) {
+      const container = document.getElementById('tasks-list');
+      const progressSection = document.getElementById('tasks-progress');
+
+      if (!tasks || tasks.length === 0) {
+        showEmptyTasks();
+        return;
+      }
+
+      container.innerHTML = '';
+      let completed = 0;
+
+      tasks.forEach(task => {
+        if (task.done) completed++;
+
+        const taskEl = document.createElement('div');
+        taskEl.className = `task-item ${task.done ? 'done' : ''}`;
+        taskEl.innerHTML = `
+          <div class="task-checkbox ${task.done ? 'checked' : ''}" data-id="${task.id}"></div>
+          <span class="task-content">${escapeHtml(task.content)}</span>
+        `;
+
+        const checkbox = taskEl.querySelector('.task-checkbox');
+        checkbox.addEventListener('click', () => toggleTask(task.id, !task.done));
+
+        container.appendChild(taskEl);
+      });
+
+      progressSection.style.display = 'block';
+      document.getElementById('progress-text').textContent = `${completed} / ${tasks.length}`;
+      const pct = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+
+      updateCheckinStatus(completed === tasks.length && tasks.length > 0);
+    }
+
+    async function toggleTask(taskId, done) {
+      if (!currentUser) return;
+
+      const today = getTodayStr();
+
+      try {
+        const res = await fetch(`/api/daily-tasks?date=${today}`, {
+          headers: authHeaders()
+        });
+
+        if (!res.ok) return;
+
+        let tasks = await res.json();
+
+        tasks = tasks.map(t => {
+          if (t.id === taskId) {
+            return { ...t, done };
+          }
+          return t;
+        });
+
+        const saveRes = await fetch(`/api/daily-tasks?date=${today}`, {
+          method: 'PUT',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({
+            tasks: tasks.map((t, i) => ({
+              id: t.id,
+              content: t.content,
+              done: t.done,
+              order: i + 1
+            }))
+          })
+        });
+
+        if (saveRes.ok) {
+          const updatedTasks = await saveRes.json();
+          renderTasks(updatedTasks);
+          loadCheckinStats();
+        }
+
+      } catch (e) {
+        console.error('Toggle task error:', e);
+      }
+    }
+
+    function updateCheckinStatus(allComplete) {
+      const todayEl = document.getElementById('checkin-today');
+      const iconEl = document.getElementById('checkin-icon');
+      const textEl = document.getElementById('checkin-text');
+
+      if (allComplete) {
+        todayEl.classList.remove('unchecked');
+        todayEl.classList.add('checked');
+        iconEl.textContent = '✅';
+        textEl.textContent = '今日：已打卡';
+      } else {
+        todayEl.classList.remove('checked');
+        todayEl.classList.add('unchecked');
+        iconEl.textContent = '❌';
+        textEl.textContent = '今日：未打卡';
+      }
+    }
+
+    // ==================== Checkin Functions ====================
+    async function loadCheckinStats() {
+      const today = new Date();
+      const monthStr = getMonthStr(today);
+
+      document.getElementById('calendar-title').textContent = 
+        `${today.getFullYear()} 年 ${today.getMonth() + 1} 月`;
+
+      if (!currentUser) {
+        renderCalendar(today, new Set());
+        document.getElementById('streak-count').textContent = '0';
+        return;
+      }
+
+      document.getElementById('streak-count').textContent = '…';
+
+      try {
+        const res = await fetch(`/api/checkins/stats?month=${monthStr}`, {
+          headers: authHeaders()
+        });
+
+        if (!res.ok) {
+          renderCalendar(today, new Set());
+          document.getElementById('streak-count').textContent = '0';
+          return;
+        }
+
+        const data = await res.json();
+
+        document.getElementById('streak-count').textContent = data.current_streak || 0;
+
+        const checkedDates = new Set();
+        if (data.days) {
+          data.days.forEach(d => {
+            if (d.checked) {
+              checkedDates.add(d.date);
+            }
+          });
+        }
+
+        renderCalendar(today, checkedDates);
+
+        const todayStr = getTodayStr();
+        const isTodayChecked = checkedDates.has(todayStr);
+        updateCheckinStatus(isTodayChecked);
+
+      } catch (e) {
+        console.error('Load checkin stats error:', e);
+        renderCalendar(today, new Set());
+        document.getElementById('streak-count').textContent = '0';
+      }
+    }
+
+    function renderCalendar(currentDate, checkedDates) {
+      const grid = document.getElementById('calendar-grid');
+
+      const existingDays = grid.querySelectorAll('.calendar-day');
+      existingDays.forEach(d => d.remove());
+
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      const today = formatDate(new Date());
+
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+
+      const startPadding = firstDay.getDay();
+
+      for (let i = 0; i < startPadding; i++) {
+        const prevDate = new Date(year, month, -startPadding + i + 1);
+        const dayEl = document.createElement('div');
+        dayEl.className = 'calendar-day other-month';
+        dayEl.textContent = prevDate.getDate();
+        grid.appendChild(dayEl);
+      }
+
+      for (let d = 1; d <= lastDay.getDate(); d++) {
+        const dateStr = formatDate(new Date(year, month, d));
+        const dayEl = document.createElement('div');
+        dayEl.className = 'calendar-day';
+        dayEl.textContent = d;
+
+        if (dateStr === today) {
+          dayEl.classList.add('today');
+        }
+
+        if (checkedDates.has(dateStr)) {
+          dayEl.classList.add('checked');
+        }
+
+        grid.appendChild(dayEl);
+      }
+
+      const totalCells = startPadding + lastDay.getDate();
+      const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let i = 1; i <= remainingCells; i++) {
+        const dayEl = document.createElement('div');
+        dayEl.className = 'calendar-day other-month';
+        dayEl.textContent = i;
+        grid.appendChild(dayEl);
+      }
+    }
+
+    // ==================== UI Event Handlers ====================
+    function setupEventListeners() {
+      document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+      document.getElementById('mobile-nav-toggle').addEventListener('click', () => {
+        document.getElementById('mobile-nav').classList.toggle('open');
+      });
+
+      const userTrigger = document.getElementById('user-trigger');
+      const userDropdown = document.getElementById('user-dropdown');
+      userTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userDropdown.classList.toggle('open');
+      });
+
+      document.addEventListener('click', () => {
+        userDropdown.classList.remove('open');
+        document.getElementById('mobile-nav').classList.remove('open');
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', logout);
+
+      document.getElementById('chat-login-link').href =
+        '/static/login.html?next=' + encodeURIComponent(window.location.href);
+
+      const chatInput = document.getElementById('chat-input');
+      chatInput.addEventListener('input', () => {
+        chatInput.style.height = 'auto';
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+      });
+
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage();
+        }
+      });
+
+      document.getElementById('chat-send-btn').addEventListener('click', sendChatMessage);
+    }
+
+    // ==================== Initialize ====================
+    async function init() {
+      initTheme();
+      setupEventListeners();
+
+      await checkAuth();
+
+      loadTodayTasks();
+      loadCheckinStats();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

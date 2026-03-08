@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 - 高数学习 AI 平台</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --bg-card: rgba(30, 41, 59, 0.95);
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --warning: #f59e0b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-light: rgba(148, 163, 184, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+    }
+
+    /* 浅色模式变量覆盖 */
+    [data-theme="light"] {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-tertiary: #e2e8f0;
+      --bg-card: rgba(248, 250, 252, 0.95);
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --border: rgba(100, 116, 139, 0.2);
+      --border-light: rgba(100, 116, 139, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    body[data-theme="light"] {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #ffffff 100%);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    body[data-theme="light"] .header {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent), var(--success));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .brand-tagline {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    @media (max-width: 767px) {
+      .brand-tagline { display: none; }
+    }
+
+    .main-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    @media (min-width: 1024px) {
+      .main-nav { display: flex; }
+    }
+
+    .nav-link {
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: var(--bg-tertiary);
+    }
+
+    .nav-link.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-dropdown {
+      position: relative;
+    }
+
+    .user-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .user-trigger:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: white;
+      overflow: hidden;
+    }
+
+    .user-name { font-size: 14px; color: var(--text-primary); }
+
+    .dropdown-arrow {
+      font-size: 10px;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+
+    .user-dropdown.open .dropdown-arrow { transform: rotate(180deg); }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      min-width: 160px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: all 0.2s;
+    }
+
+    .user-dropdown.open .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .theme-toggle svg { transition: opacity 0.3s; }
+
+    [data-theme="light"] .theme-icon-sun { display: block; }
+    [data-theme="light"] .theme-icon-moon { display: none; }
+    [data-theme="dark"] .theme-icon-sun { display: none; }
+    [data-theme="dark"] .theme-icon-moon { display: block; }
+
+    .mobile-nav-toggle {
+      display: flex;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-nav-toggle { display: none; }
+    }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: var(--bg-primary);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      z-index: 99;
+    }
+
+    .mobile-nav.open { display: block; }
+
+    .mobile-nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-nav-link {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .mobile-nav-link:hover,
+    .mobile-nav-link.active {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      gap: 24px;
+      min-height: calc(100vh - 64px);
+    }
+
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-menu {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .menu-item:last-child { border-bottom: none; }
+
+    .menu-item:hover {
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    .menu-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .menu-item.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .menu-icon { font-size: 18px; }
+
+    .content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .panel {
+      display: none;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 24px;
+    }
+
+    .panel.active { display: block; }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .form-input {
+      width: 100%;
+      max-width: 400px;
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .form-input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      opacity: 0.9;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 14px 24px;
+      border-radius: var(--radius-md);
+      color: white;
+      font-size: 14px;
+      z-index: 1000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    .materials-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .material-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-sm);
+    }
+
+    .material-title {
+      font-weight: 500;
+    }
+
+    .material-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+
+    .llm-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .llm-tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.2s;
+    }
+
+    .llm-tab:hover { color: var(--text-primary); }
+    .llm-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .llm-tab-content { display: none; }
+    .llm-tab-content.active { display: block; }
+
+    .hidden { display: none !important; }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 24px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .profile-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--bg-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .profile-avatar-wrap:hover::after {
+      content: '更换头像';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      color: white;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .profile-avatar-wrap.loading::after {
+      content: '上传中...';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .profile-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .profile-card-name { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .profile-card-email { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
+    .profile-card-meta { font-size: 13px; color: var(--text-secondary); }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="header">
+    <div class="header-inner">
+      <a href="/static/index.html" class="brand">
+        <div class="brand-icon">∫</div>
+        <div class="brand-text">
+          <span class="brand-title">高数学习 AI 平台</span>
+          <span class="brand-tagline">提问、刷题、批改、计划与复盘的一站式助手</span>
+        </div>
+      </a>
+      <nav class="main-nav">
+        <a href="/static/index.html" class="nav-link">首页</a>
+        <a href="/static/plans.html" class="nav-link">计划</a>
+        <a href="/static/search.html" class="nav-link">拍照搜题</a>
+        <a href="/static/homework.html" class="nav-link">批改作业</a>
+        <a href="/static/materials.html" class="nav-link">资料</a>
+        <a href="/static/wrong-questions.html" class="nav-link">错题集</a>
+        <a href="/static/favorites.html" class="nav-link">收藏</a>
+        <a href="/static/admin-materials.html" class="nav-link hidden" id="nav-admin">管理</a>
+      </nav>
+      <div class="user-area">
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="菜单">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+          </svg>
+        </button>
+        <button class="theme-toggle" id="theme-toggle" aria-label="切换主题">
+          <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <div id="user-dropdown" class="user-dropdown">
+          <div class="user-trigger" id="user-trigger">
+            <div class="user-avatar" id="user-avatar">U</div>
+            <span class="user-name" id="user-name">用户</span>
+            <span class="dropdown-arrow">▼</span>
+          </div>
+          <div class="dropdown-menu">
+            <div class="dropdown-item" id="logout-btn">
+              <span>🚪</span> 退出登录
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation -->
+  <nav class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-links">
+      <a href="/static/index.html" class="mobile-nav-link">首页</a>
+      <a href="/static/plans.html" class="mobile-nav-link">计划</a>
+      <a href="/static/search.html" class="mobile-nav-link">拍照搜题</a>
+      <a href="/static/homework.html" class="mobile-nav-link">批改作业</a>
+      <a href="/static/materials.html" class="mobile-nav-link">资料</a>
+      <a href="/static/wrong-questions.html" class="mobile-nav-link">错题集</a>
+      <a href="/static/favorites.html" class="mobile-nav-link">收藏</a>
+      <a href="/static/admin-materials.html" class="mobile-nav-link hidden" id="mobile-nav-admin">管理</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <aside class="sidebar">
+      <nav class="sidebar-menu">
+        <div class="menu-item active" data-panel="profile">
+          <span class="menu-icon">👤</span>
+          <span>账号信息</span>
+        </div>
+        <div class="menu-item" data-panel="llm">
+          <span class="menu-icon">🤖</span>
+          <span>模型设置</span>
+        </div>
+        <div class="menu-item" data-panel="materials">
+          <span class="menu-icon">📚</span>
+          <span>我上传的资料</span>
+        </div>
+        <div class="menu-item" data-panel="security">
+          <span class="menu-icon">🔒</span>
+          <span>账户安全</span>
+        </div>
+        <div class="menu-item danger" id="logoutBtn">
+          <span class="menu-icon">🚪</span>
+          <span>退出登录</span>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <!-- Panel: 账号信息 -->
+      <section id="panel-profile" class="panel active">
+        <h2 class="panel-title">账号信息</h2>
+        <div class="profile-card">
+          <div class="profile-avatar-wrap" id="profileAvatarWrap" title="点击上传头像">
+            <span id="profileAvatarInitial">U</span>
+          </div>
+          <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
+          <div class="profile-card-info">
+            <div class="profile-card-name" id="profileCardName">用户名</div>
+            <div class="profile-card-email" id="profileCardEmail">邮箱</div>
+            <div class="profile-card-meta" id="profileCardMeta"></div>
+          </div>
+        </div>
+        <form id="profileForm">
+          <div class="form-group">
+            <label class="form-label">用户名</label>
+            <input type="text" id="profileUsername" class="form-input" placeholder="用户名">
+          </div>
+          <div class="form-group">
+            <label class="form-label">邮箱（不可修改）</label>
+            <input type="email" id="profileEmail" class="form-input" disabled>
+          </div>
+          <div class="form-group">
+            <label class="form-label">性别</label>
+            <select id="profileGender" class="form-input">
+              <option value="">请选择</option>
+              <option value="female">女</option>
+              <option value="male">男</option>
+              <option value="secret">保密</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">学校</label>
+            <input type="text" id="profileSchool" class="form-input" placeholder="XX大学">
+          </div>
+          <div class="form-group">
+            <label class="form-label">生日</label>
+            <div class="birthday-selects" style="display: flex; gap: 8px; max-width: 400px;">
+              <select id="birthdayYear" class="form-input" style="flex: 1;">
+                <option value="">年</option>
+              </select>
+              <select id="birthdayMonth" class="form-input" style="flex: 1;">
+                <option value="">月</option>
+              </select>
+              <select id="birthdayDay" class="form-input" style="flex: 1;">
+                <option value="">日</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">个性签名</label>
+            <input type="text" id="profileSignature" class="form-input" placeholder="一句话介绍自己">
+          </div>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </form>
+      </section>
+
+      <!-- Panel: 模型设置（每 Tab 仅三个输入框 + 保存） -->
+      <section id="panel-llm" class="panel">
+        <h2 class="panel-title">模型设置</h2>
+        <div class="llm-tabs">
+          <button type="button" class="llm-tab active" data-tab="text">文本模型</button>
+          <button type="button" class="llm-tab" data-tab="vision">视觉模型</button>
+          <button type="button" class="llm-tab" data-tab="general">通用模型</button>
+        </div>
+        <div id="llm-tab-text" class="llm-tab-content active">
+          <form class="llm-tab-form" data-cap="text" id="llm-form-text">
+            <div class="form-group">
+              <label class="form-label">Base URL（可选）</label>
+              <input type="text" class="form-input llm-base-url" id="llm-text-baseurl" placeholder="留空使用默认">
+            </div>
+            <div class="form-group">
+              <label class="form-label">API Key</label>
+              <input type="password" class="form-input llm-api-key" id="llm-text-apikey" placeholder="输入以更新（留空保存则清除）" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label class="form-label">模型名称（必填）</label>
+              <input type="text" class="form-input llm-model-name" id="llm-text-modelname" placeholder="如 glm-4-flash">
+            </div>
+            <button type="submit" class="btn btn-primary">保存</button>
+          </form>
+        </div>
+        <div id="llm-tab-vision" class="llm-tab-content">
+          <form class="llm-tab-form" data-cap="vision" id="llm-form-vision">
+            <div class="form-group">
+              <label class="form-label">Base URL（可选）</label>
+              <input type="text" class="form-input llm-base-url" id="llm-vision-baseurl" placeholder="留空使用默认">
+            </div>
+            <div class="form-group">
+              <label class="form-label">API Key</label>
+              <input type="password" class="form-input llm-api-key" id="llm-vision-apikey" placeholder="输入以更新（留空保存则清除）" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label class="form-label">模型名称（必填）</label>
+              <input type="text" class="form-input llm-model-name" id="llm-vision-modelname" placeholder="如 glm-4-flash">
+            </div>
+            <button type="submit" class="btn btn-primary">保存</button>
+          </form>
+        </div>
+        <div id="llm-tab-general" class="llm-tab-content">
+          <form class="llm-tab-form" data-cap="general" id="llm-form-general">
+            <div class="form-group">
+              <label class="form-label">Base URL（可选）</label>
+              <input type="text" class="form-input llm-base-url" id="llm-general-baseurl" placeholder="留空使用默认">
+            </div>
+            <div class="form-group">
+              <label class="form-label">API Key</label>
+              <input type="password" class="form-input llm-api-key" id="llm-general-apikey" placeholder="输入以更新（留空保存则清除）" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label class="form-label">模型名称（必填）</label>
+              <input type="text" class="form-input llm-model-name" id="llm-general-modelname" placeholder="如 glm-4-flash">
+            </div>
+            <button type="submit" class="btn btn-primary">保存</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Panel: 我上传的资料 -->
+      <section id="panel-materials" class="panel">
+        <h2 class="panel-title">我上传的资料</h2>
+        <div id="materialsContainer" class="materials-list">
+          <div class="empty-state">加载中...</div>
+        </div>
+      </section>
+
+      <!-- Panel: 账户安全 -->
+      <section id="panel-security" class="panel">
+        <h2 class="panel-title">账户安全</h2>
+        <h3 style="margin-bottom: 16px; font-size: 16px;">修改密码</h3>
+        <form id="passwordForm">
+          <div class="form-group">
+            <label class="form-label">旧密码</label>
+            <input type="password" id="oldPassword" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">新密码</label>
+            <input type="password" id="newPassword" class="form-input" required placeholder="至少 8 位，含字母和数字">
+          </div>
+          <div class="form-group">
+            <label class="form-label">确认新密码</label>
+            <input type="password" id="confirmPassword" class="form-input" required>
+          </div>
+          <button type="submit" class="btn btn-primary">修改密码</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const TOKEN_KEY = 'gaoshu_token';
+    const SESSION_TOKEN_KEY = 'gaoshu_session_token';
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+    }
+
+    function buildAuthHeaders() {
+      const token = getToken();
+      return token ? { 'Authorization': `Bearer ${token}` } : {};
+    }
+
+    function authHeaders(extra = {}) {
+      return { ...buildAuthHeaders(), ...extra };
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => { toast.classList.remove('show'); }, 3000);
+    }
+
+    function checkAuth() {
+      if (!getToken()) {
+        window.location.href = '/static/index.html';
+      }
+    }
+
+    async function checkAuthStatus() {
+      try {
+        const res = await fetch('/api/auth/me', { headers: buildAuthHeaders() });
+        if (res.ok) {
+          const user = await res.json();
+          showLoggedInState(user);
+        }
+      } catch (e) {}
+    }
+
+    function showLoggedInState(user) {
+      const nameEl = document.getElementById('user-name');
+      const avatarEl = document.getElementById('user-avatar');
+      if (nameEl) nameEl.textContent = user.username || '用户';
+      const initial = (user.username || 'U').charAt(0).toUpperCase();
+      if (avatarEl) {
+        avatarEl.textContent = '';
+        avatarEl.querySelectorAll('img').forEach(i => i.remove());
+        if (user.avatar_url) {
+          const img = document.createElement('img');
+          img.src = user.avatar_url;
+          img.alt = '';
+          img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
+          img.onerror = function() { this.remove(); avatarEl.textContent = initial; };
+          avatarEl.appendChild(img);
+        } else {
+          avatarEl.textContent = initial;
+        }
+      }
+      if (user.is_admin) {
+        document.getElementById('nav-admin')?.classList.remove('hidden');
+        document.getElementById('mobile-nav-admin')?.classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      window.location.href = '/static/index.html';
+    }
+
+    function initTheme() {
+      loadUserTheme();
+    }
+
+    async function loadUserTheme() {
+      try {
+        const res = await fetch('/api/account/preferences/theme', { headers: authHeaders() });
+        if (res.ok) {
+          const data = await res.json();
+          applyTheme(data.theme || 'light');
+        } else {
+          const savedTheme = localStorage.getItem('theme') || 'light';
+          applyTheme(savedTheme);
+        }
+      } catch (e) {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        applyTheme(savedTheme);
+      }
+    }
+
+    function applyTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.body.getAttribute('data-theme') || 'light';
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      applyTheme(newTheme);
+      saveUserTheme(newTheme);
+    }
+
+    async function saveUserTheme(theme) {
+      try {
+        await fetch('/api/account/preferences/theme', {
+          method: 'PUT',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ theme })
+        });
+      } catch (e) {
+        console.error('Failed to save theme preference:', e);
+      }
+    }
+
+    // Menu switching
+    document.querySelectorAll('.menu-item[data-panel]').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+        item.classList.add('active');
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('panel-' + item.dataset.panel).classList.add('active');
+
+        if (item.dataset.panel === 'profile') loadProfile();
+        if (item.dataset.panel === 'llm') { loadLLMSettings(); applyLLMTabFromHash(); }
+        if (item.dataset.panel === 'materials') loadMaterials();
+      });
+    });
+
+    // LLM tab switch and hash
+    let llmData = null;
+
+    function getLLMTabFromHash() {
+      const hash = window.location.hash.slice(1) || '';
+      const params = new URLSearchParams(hash.replace(/^llm&?/, ''));
+      const tab = params.get('tab');
+      if (tab === 'text' || tab === 'vision' || tab === 'general') return tab;
+      if (hash.startsWith('llm')) return 'text';
+      return null;
+    }
+
+    function applyLLMTabFromHash() {
+      const tab = getLLMTabFromHash();
+      if (tab) {
+        document.querySelectorAll('.llm-tab').forEach(t => {
+          t.classList.toggle('active', t.dataset.tab === tab);
+        });
+        document.querySelectorAll('.llm-tab-content').forEach(c => {
+          c.classList.toggle('active', c.id === 'llm-tab-' + tab);
+        });
+      }
+    }
+
+    document.querySelectorAll('.llm-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.llm-tab').forEach(x => x.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.llm-tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('llm-tab-' + tab.dataset.tab).classList.add('active');
+        window.location.hash = 'llm&tab=' + tab.dataset.tab;
+      });
+    });
+
+    // Logout (sidebar and header)
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+    document.getElementById('logout-btn').addEventListener('click', logout);
+
+    // User dropdown
+    document.getElementById('user-trigger').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('user-dropdown').classList.toggle('open');
+    });
+    document.addEventListener('click', () => {
+      document.getElementById('user-dropdown').classList.remove('open');
+      document.getElementById('mobile-nav').classList.remove('open');
+    });
+
+    // Mobile nav
+    document.getElementById('mobile-nav-toggle').addEventListener('click', () => {
+      document.getElementById('mobile-nav').classList.toggle('open');
+    });
+
+    // Theme toggle
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+    let currentAvatarUrl = '';
+
+    function renderProfileCard(data) {
+      const name = (data && data.username) || '用户';
+      const email = (data && data.email) || '';
+      const meta = [data && data.school, data && data.signature].filter(Boolean).join(' · ') || '暂无';
+      document.getElementById('profileCardName').textContent = name;
+      document.getElementById('profileCardEmail').textContent = email;
+      document.getElementById('profileCardMeta').textContent = meta;
+      const wrap = document.getElementById('profileAvatarWrap');
+      const initialEl = document.getElementById('profileAvatarInitial');
+      currentAvatarUrl = (data && data.avatar_url) || '';
+      wrap.classList.remove('loading');
+      wrap.style.backgroundImage = '';
+      wrap.style.backgroundSize = '';
+      wrap.style.backgroundPosition = '';
+      initialEl.style.display = '';
+      const img = wrap.querySelector('img');
+      if (img) img.remove();
+      if (currentAvatarUrl) {
+        const img = document.createElement('img');
+        img.src = currentAvatarUrl;
+        img.alt = '头像';
+        img.onerror = () => { wrap.querySelector('img')?.remove(); initialEl.style.display = ''; initialEl.textContent = (name || 'U').charAt(0).toUpperCase(); };
+        initialEl.style.display = 'none';
+        wrap.insertBefore(img, initialEl);
+      } else {
+        initialEl.textContent = (name || 'U').charAt(0).toUpperCase();
+      }
+    }
+
+    // Initialize birthday select options
+    function initBirthdaySelects() {
+      const yearSelect = document.getElementById('birthdayYear');
+      const monthSelect = document.getElementById('birthdayMonth');
+      const daySelect = document.getElementById('birthdayDay');
+      
+      // Clear existing options except placeholder
+      yearSelect.innerHTML = '<option value="">年</option>';
+      monthSelect.innerHTML = '<option value="">月</option>';
+      daySelect.innerHTML = '<option value="">日</option>';
+      
+      // Year: 1950 to current year
+      const currentYear = new Date().getFullYear();
+      for (let y = currentYear; y >= 1950; y--) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        yearSelect.appendChild(opt);
+      }
+      
+      // Month: 1-12
+      for (let m = 1; m <= 12; m++) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        monthSelect.appendChild(opt);
+      }
+      
+      // Day: 1-31
+      for (let d = 1; d <= 31; d++) {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        daySelect.appendChild(opt);
+      }
+    }
+
+    // Set birthday selects from date string
+    function setBirthdayFromDate(dateStr) {
+      const yearSelect = document.getElementById('birthdayYear');
+      const monthSelect = document.getElementById('birthdayMonth');
+      const daySelect = document.getElementById('birthdayDay');
+      
+      yearSelect.value = '';
+      monthSelect.value = '';
+      daySelect.value = '';
+      
+      if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        const [year, month, day] = dateStr.split('-');
+        yearSelect.value = parseInt(year, 10);
+        monthSelect.value = parseInt(month, 10);
+        daySelect.value = parseInt(day, 10);
+      }
+    }
+
+    // Get birthday string from selects
+    function getBirthdayFromSelects() {
+      const year = document.getElementById('birthdayYear').value;
+      const month = document.getElementById('birthdayMonth').value;
+      const day = document.getElementById('birthdayDay').value;
+      
+      if (year && month && day) {
+        return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+      }
+      return null;
+    }
+
+    async function loadProfile() {
+      try {
+        const res = await fetch('/api/account/profile', { headers: buildAuthHeaders() });
+        if (!res.ok) throw new Error('Failed to load profile');
+        const data = await res.json();
+        document.getElementById('profileUsername').value = data.username || '';
+        document.getElementById('profileEmail').value = data.email || '';
+        document.getElementById('profileGender').value = data.gender || '';
+        document.getElementById('profileSchool').value = data.school || '';
+        setBirthdayFromDate(data.birthday || '');
+        document.getElementById('profileSignature').value = data.signature || '';
+        renderProfileCard(data);
+      } catch (e) {
+        showToast('加载失败', 'error');
+      }
+    }
+
+    // Avatar upload
+    document.getElementById('profileAvatarWrap').addEventListener('click', () => {
+      document.getElementById('avatarFileInput').click();
+    });
+    document.getElementById('avatarFileInput').addEventListener('change', async (e) => {
+      const input = e.target;
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('请选择图片文件', 'error');
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('图片不能超过 2MB', 'error');
+        return;
+      }
+      const wrap = document.getElementById('profileAvatarWrap');
+      wrap.classList.add('loading');
+      try {
+        const form = new FormData();
+        form.append('file', file);
+        const res = await fetch('/api/account/avatar', {
+          method: 'POST',
+          headers: buildAuthHeaders(),
+          body: form
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || '上传失败', 'error');
+          return;
+        }
+        currentAvatarUrl = data.avatar_url || '';
+        renderProfileCard({
+          username: document.getElementById('profileUsername').value,
+          email: document.getElementById('profileEmail').value,
+          avatar_url: currentAvatarUrl,
+          school: document.getElementById('profileSchool').value,
+          signature: document.getElementById('profileSignature').value
+        });
+        showToast('头像已更新');
+      } catch (e) {
+        showToast('上传失败', 'error');
+      } finally {
+        wrap.classList.remove('loading');
+      }
+    });
+
+    // Save profile (avatar is not sent; managed by upload endpoint)
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const gender = document.getElementById('profileGender').value;
+      const birthday = getBirthdayFromSelects();
+      const body = {
+        username: document.getElementById('profileUsername').value,
+        gender: gender || null,
+        school: document.getElementById('profileSchool').value || null,
+        birthday: birthday,
+        signature: document.getElementById('profileSignature').value || null,
+      };
+      try {
+        const res = await fetch('/api/account/profile', {
+          method: 'PUT',
+          headers: { ...buildAuthHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || '保存失败', 'error');
+          return;
+        }
+        showToast('已保存');
+        renderProfileCard(data);
+      } catch (e) {
+        showToast('保存失败', 'error');
+      }
+    });
+
+    const DEFAULT_PROVIDER = 'glm';
+
+    function getGlmProvider(data, cap) {
+      const capData = data && data[cap] && data[cap].providers;
+      if (!capData) return null;
+      return capData.find(p => p.provider === DEFAULT_PROVIDER) || null;
+    }
+
+    async function loadLLMSettings() {
+      try {
+        const res = await fetch('/api/settings/llm', { headers: buildAuthHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        llmData = data;
+
+        ['text', 'vision', 'general'].forEach(cap => {
+          const p = getGlmProvider(data, cap);
+          const baseUrlEl = document.getElementById('llm-' + cap + '-baseurl');
+          const apiKeyEl = document.getElementById('llm-' + cap + '-apikey');
+          const modelNameEl = document.getElementById('llm-' + cap + '-modelname');
+          if (!baseUrlEl || !apiKeyEl || !modelNameEl) return;
+          baseUrlEl.value = (p && p.base_url) || '';
+          apiKeyEl.value = '';
+          apiKeyEl.placeholder = (p && p.has_key) ? '输入以更新（留空保存则清除）' : '必填（三 Tab 共用同一 Key）';
+          apiKeyEl.dataset.hasKey = (p && p.has_key) ? 'true' : 'false';
+          modelNameEl.value = (p && p.model_name) || '';
+        });
+      } catch (e) {}
+    }
+
+    async function saveLlmTab(cap) {
+      const baseUrlEl = document.getElementById('llm-' + cap + '-baseurl');
+      const apiKeyEl = document.getElementById('llm-' + cap + '-apikey');
+      const modelNameEl = document.getElementById('llm-' + cap + '-modelname');
+      const baseUrl = (baseUrlEl && baseUrlEl.value.trim()) || null;
+      const modelName = modelNameEl ? modelNameEl.value.trim() : '';
+      const apiKey = apiKeyEl ? apiKeyEl.value : '';
+      const hadKey = apiKeyEl && apiKeyEl.dataset.hasKey === 'true';
+
+      if (!modelName) {
+        showToast('请填写模型名称', 'error');
+        return;
+      }
+
+      const headers = { ...buildAuthHeaders(), 'Content-Type': 'application/json' };
+
+      function errMsg(d) {
+        if (!d) return '请求失败';
+        if (typeof d.detail === 'string') return d.detail;
+        if (Array.isArray(d.detail) && d.detail.length) return d.detail.map(x => x.msg || x).join(' ');
+        return d.detail ? String(d.detail) : '请求失败';
+      }
+
+      try {
+        if (apiKey) {
+          const res = await fetch('/api/settings/llm/credentials', {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify({ provider: DEFAULT_PROVIDER, api_key: apiKey })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showToast(errMsg(data) || 'API Key 保存失败', 'error');
+            return;
+          }
+        } else if (hadKey) {
+          const res = await fetch('/api/settings/llm/credentials/' + DEFAULT_PROVIDER, {
+            method: 'DELETE',
+            headers: buildAuthHeaders()
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showToast(errMsg(data) || '清除 Key 失败', 'error');
+            return;
+          }
+        }
+
+        const configRes = await fetch('/api/settings/llm/config', {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            capability_type: cap,
+            provider: DEFAULT_PROVIDER,
+            base_url: baseUrl,
+            model_name: modelName
+          })
+        });
+        const configData = await configRes.json().catch(() => ({}));
+        if (!configRes.ok) {
+          showToast(errMsg(configData) || '配置保存失败', 'error');
+          return;
+        }
+
+        await fetch('/api/settings/llm/default', {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({ [cap]: DEFAULT_PROVIDER })
+        });
+
+        if (apiKeyEl) {
+          apiKeyEl.value = '';
+          apiKeyEl.dataset.hasKey = apiKey ? 'true' : 'false';
+          apiKeyEl.placeholder = (apiKey || hadKey) ? '输入以更新（留空保存则清除）' : '必填（三 Tab 共用同一 Key）';
+        }
+        showToast('已保存');
+        loadLLMSettings();
+      } catch (e) {
+        showToast(e.message || '保存失败', 'error');
+      }
+    }
+
+    document.querySelectorAll('.llm-tab-form').forEach(form => {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveLlmTab(form.dataset.cap);
+      });
+    });
+
+    // Load materials
+    async function loadMaterials() {
+      const container = document.getElementById('materialsContainer');
+      try {
+        const res = await fetch('/api/account/materials', { headers: buildAuthHeaders() });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (data.length === 0) {
+          container.innerHTML = '<div class="empty-state">暂无上传的资料</div>';
+          return;
+        }
+        container.innerHTML = data.map(m => `
+          <a href="/static/material-detail.html?id=${m.id}" class="material-item" style="display:block;color:inherit">
+            <div>
+              <div class="material-title">${escapeHtml(m.title)}</div>
+              <div class="material-meta">${m.type === 'link' ? '链接' : '文件'} · ${m.visibility === 'public' ? '公开' : '私有'}</div>
+            </div>
+          </a>
+        `).join('');
+      } catch (e) {
+        container.innerHTML = '<div class="empty-state">加载失败</div>';
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Change password
+    document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const oldPwd = document.getElementById('oldPassword').value;
+      const newPwd = document.getElementById('newPassword').value;
+      const confirmPwd = document.getElementById('confirmPassword').value;
+
+      if (newPwd !== confirmPwd) {
+        showToast('两次输入的密码不一致', 'error');
+        return;
+      }
+
+      if (newPwd.length < 8) {
+        showToast('密码长度至少为 8 位', 'error');
+        return;
+      }
+
+      if (!/[a-zA-Z]/.test(newPwd) || !/[0-9]/.test(newPwd)) {
+        showToast('密码须同时包含字母和数字', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/account/password', {
+          method: 'POST',
+          headers: { ...buildAuthHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ old_password: oldPwd, new_password: newPwd })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || '修改失败', 'error');
+          return;
+        }
+        showToast('密码已更新');
+        document.getElementById('passwordForm').reset();
+      } catch (e) {
+        showToast('修改失败', 'error');
+      }
+    });
+
+    // Init
+    initTheme();
+    checkAuth();
+    checkAuthStatus();
+    initBirthdaySelects();
+    loadProfile();
+
+    const initialHash = window.location.hash;
+    if (initialHash && (initialHash.startsWith('#llm') || initialHash.includes('tab='))) {
+      document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const llmItem = document.querySelector('.menu-item[data-panel="llm"]');
+      const llmPanel = document.getElementById('panel-llm');
+      if (llmItem && llmPanel) {
+        llmItem.classList.add('active');
+        llmPanel.classList.add('active');
+        applyLLMTabFromHash();
+        loadLLMSettings();
+      }
+    }
+  </script>
+</body>
+</html>
